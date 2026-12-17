@@ -27,7 +27,8 @@ Nome de trabalho: **Mira Certa Hub** (alternativa: Teczinho Otimizador). Assinat
 6. **Diagnósticos** — benchmark antes/depois, internet/ping/DNS com histórico, periféricos, mídia falsificada.
 7. **Recuperação** — consertos rápidos, DISM/SFC guiado, pontos de restauração, **Central Desfazer** item a item, backup pré-formatação.
 8. **Pós-formatação** — assistente em etapas com plano revisável e retomada após reiniciar.
-9. **Sobre / Mira Certa** — links oficiais, transparência de afiliado, sugestões.
+9. **Rota do Jogo** — diagnóstico de ping/jitter/perda e rota até os servidores do jogo, com histórico e recomendação de região; evolução em fases até eventual rede própria de nós (detalhes abaixo).
+10. **Sobre / Mira Certa** — links oficiais, transparência de afiliado, sugestões.
 
 ### MVP (primeira versão)
 - Diagnóstico somente leitura + nota de saúde e itens de atenção.
@@ -36,10 +37,38 @@ Nome de trabalho: **Mira Certa Hub** (alternativa: Teczinho Otimizador). Assinat
 - Meu PC + copiar resumo.
 - Central Desfazer + ponto de restauração antes de mudança séria.
 - Benchmark/ping antes e depois.
+- Rota do Jogo Fase 1: ping/jitter/perda, traceroute simplificado, diagnóstico de rede local e recomendação de região.
 - Cartão Teczinho e atalhos Mira Certa discretos, com opção de ocultar.
 
 ### Fase 2
 - Pós-formatação e kits de programas, bloatware, diagnósticos completos, recuperação guiada, overlay leve, manutenção automática opcional, papel de parede/tema Mira Certa opcional.
+- Rota do Jogo Fase 2 (integração/parceria ou indicação transparente de serviço de rota existente), conforme seção própria abaixo.
+
+## Módulo Rota do Jogo (inspirado em serviços de roteamento tipo GearUP)
+
+Serviço de roteamento não é tweak local: ele desvia o tráfego do jogo por uma rede própria de nós para fugir de rota ruim do provedor. O ganho depende da rota atual de cada usuário — não aumenta velocidade da internet nem FPS, e pode até piorar se a rota local já for boa. Por isso o módulo entra em fases honestas, sem promessa de redução de ping garantida e sem copiar marca, código, textos ou assets de nenhum serviço existente.
+
+### Fase 1 — local e honesta (entra no MVP/expansão próxima)
+- Teste de ping, jitter e perda de pacotes para servidores/regiões dos jogos suportados, com histórico.
+- Traceroute simplificado e legível, mostrando onde a rota engasga.
+- Diagnóstico da rede local: Wi-Fi vs. cabo, sinal, DNS, e sugestões práticas.
+- Recomendação de região/servidor com melhor resposta medida.
+- Comparação antes/depois de qualquer ajuste, para provar ganho real em vez de prometer.
+
+### Fase 2 — integração/parceria ou indicação transparente
+- Indicar serviço de rota existente (com transparência de afiliado/parceria quando houver) para quem o diagnóstico mostrar rota ruim de provedor.
+- Se houver parceria viável, integração oficial; nada de contornar termos de serviço alheio.
+
+### Fase 3 — rede própria (só com audiência e receita)
+- Nós próprios no Brasil, túnel apenas do tráfego do jogo, medição contínua e troca automática de rota.
+- Só faz sentido com base de usuários e receita que paguem servidores, banda e suporte por jogo.
+
+### Riscos registrados
+- Custo recorrente de servidores e banda, que cresce com o uso.
+- Suporte por jogo: cada título tem servidores, portas e comportamento próprios.
+- Regras anti-cheat e termos dos jogos: túnel/roteamento precisa ser avaliado jogo a jogo para não gerar punição ao usuário.
+- Privacidade do tráfego que passa pelos nós: política clara, mínimo de logs e transparência total.
+- Latência pior quando a rota local já é boa: o módulo deve medir e recomendar não usar quando não compensar.
 
 ## Regras de segurança e reversibilidade
 - Analisar → mostrar → confirmar → aplicar; destrutivo nunca pré-marcado.
