@@ -1,4 +1,4 @@
-# Teste beta — Mira Certa Hub v0.1 (somente leitura)
+# Teste beta — Mira Certa Hub v0.2 (somente leitura)
 
 Autorização do Marcos (17/12/2026): executar/testar versões beta no PC
 dele a critério do Price, atualizando aos poucos. Limites combinados:
@@ -24,7 +24,11 @@ dele a critério do Price, atualizando aos poucos. Limites combinados:
    - `python -m app meu-pc`
    - `python -m app inicializacao`
    - `python -m app rota`
-   - `python -m app desfazer`
+   - `python -m app modo-jogo`
+   - `python -m app otimizar`
+   - `python -m app programas --limite 20`
+   - `python -m app diagnosticos`
+   - `python -m app recuperacao`
    - `python -m app gui`
 5. Conferir: nota de saúde coerente com a máquina, Meu PC sem dado
    pessoal, inicialização listando itens reais, rota medindo ping e
@@ -33,3 +37,15 @@ dele a critério do Price, atualizando aos poucos. Limites combinados:
 6. Reportar ao Price: saída dos comandos ou print da GUI, qualquer erro
    e o que achou do visual. Ajustes entram em beta seguinte, um por vez,
    sempre com valor original guardado e desfazer testado.
+
+
+## Novidades da v0.2 para conferir no beta
+
+- Menu lateral: Início, Modo Jogo, Otimizar, Meu PC, Programas,
+  Diagnósticos, Recuperação e Sobre.
+- Otimizar mostra tamanhos estimados de temporários/cache conhecidos
+  sem apagar nada e selos Manter/Opcional/Revisar na inicialização.
+- Programas lista instalados somente leitura; Diagnósticos roda Rota
+  do Jogo + benchmark leve e guarda histórico local comparável.
+- Recuperação mostra Central Desfazer e ponto de restauração apenas
+  como planejado. Nenhum ajuste é aplicado nesta versão.

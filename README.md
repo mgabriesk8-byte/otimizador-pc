@@ -24,7 +24,7 @@ Plano completo em [docs/plano-mira-certa-hub.md](docs/plano-mira-certa-hub.md) e
 
 Detalhes em [docs/roteiro-mvp.md](docs/roteiro-mvp.md).
 
-## Como rodar o Mira Certa Hub (v0.1, somente leitura)
+## Como rodar o Mira Certa Hub (v0.2, somente leitura)
 
 Requer Python 3.10+ e nenhuma dependência externa. Na pasta do projeto:
 
@@ -33,9 +33,14 @@ python -m app saude          # nota de saúde e itens de atenção
 python -m app meu-pc         # resumo do hardware, sem dados pessoais
 python -m app rota           # Rota do Jogo: ping/jitter/perda (alvos configuráveis)
 python -m app inicializacao  # itens que abrem com o sistema
+python -m app modo-jogo      # energia/Modo Jogo/HAGS/mouse/rede-USB em análise
+python -m app otimizar       # limpeza estimada + inicialização com selos
+python -m app programas      # programas instalados, somente leitura
+python -m app diagnosticos   # Rota do Jogo + benchmark leve com histórico
+python -m app recuperacao    # Central Desfazer e ponto de restauração planejado
 python -m app desfazer       # Central Desfazer
 python -m app sobre          # Mira Certa Tech e links oficiais
-python -m app gui            # interface gráfica (Tkinter, grafite/roxo/amarelo)
+python -m app gui            # interface com menu lateral de seções
 python -m unittest discover -s tests   # testes automatizados
 ```
 
@@ -53,8 +58,10 @@ O script **não altera nenhuma configuração** — só lê informações da má
 
 ## Status
 
-**v0.1 funcional (somente leitura)**: nota de saúde, Meu PC, Rota do Jogo
-fase 1, Inicialização, Central Desfazer (registro) e interface Tkinter,
-com testes automatizados. Próximos passos: rodar no PC alvo, leitura de
-segurança/energia/Modo Jogo no Windows e primeiro ajuste reversível
-(confirmar → aplicar → desfazer) medindo antes/depois.
+**v0.2 funcional (somente leitura)**: menu lateral com Início, Modo Jogo,
+Otimizar, Meu PC, Programas, Diagnósticos, Recuperação e Sobre; nota de
+saúde, análise de limpeza com tamanhos estimados sem apagar, inicialização
+com selos, programas instalados, benchmark leve com histórico local, Rota
+do Jogo fase 1 e Central Desfazer visível. Testes automatizados cobrem a
+lógica pura. Próximo passo: primeiro ajuste reversível, um por vez
+(confirmar → aplicar → desfazer), medindo antes/depois.

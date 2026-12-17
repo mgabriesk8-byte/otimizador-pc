@@ -7,6 +7,16 @@ from pathlib import Path
 
 from . import __version__
 from .core import CentralDesfazer, itens_atencao, melhor_alvo, nota_saude, rotulo_nota
+from .analysis import (
+    HistoricoBenchmark,
+    analisar_limpeza,
+    analisar_modo_jogo,
+    executar_benchmark,
+    formatar_bytes,
+    inicializacao_com_selos,
+    listar_programas,
+    total_limpeza,
+)
 from .links import ASSINATURA, NOME_APP, texto_sobre
 from .network import ALVOS_PADRAO, medir_rota
 from .system_info import (
@@ -17,6 +27,7 @@ from .system_info import (
 )
 
 ARQUIVO_DESFAZER = Path.home() / ".mira-certa-hub" / "central-desfazer.json"
+ARQUIVO_BENCHMARK = Path.home() / ".mira-certa-hub" / "historico-benchmark.json"
 
 
 def cmd_saude(_args) -> int:
@@ -79,6 +90,57 @@ def cmd_desfazer(_args) -> int:
     return 0
 
 
+def cmd_modo_jogo(_args) -> int:
+    print("Modo Jogo — análise, sem aplicar ajuste")
+    for item in analisar_modo_jogo():
+        print(item.resumo())
+    print("Ajuste futuro só com confirmação, valor original guardado e desfazer.")
+    return 0
+
+
+def cmd_otimizar(_args) -> int:
+    categorias = analisar_limpeza()
+    print("Otimizar — análise de limpeza (nada apagado)")
+    for categoria in categorias:
+        print(categoria.resumo())
+    print(f"Total estimado conhecido: {formatar_bytes(total_limpeza(categorias))}")
+    itens = inicializacao_com_selos(listar_inicializacao())
+    print(f"\nInicialização: {len(itens)} itens")
+    for item in itens:
+        print(f"- [{item['selo']}] {item['nome']}")
+    return 0
+
+
+def cmd_programas(args) -> int:
+    programas = listar_programas(limite=args.limite)
+    print(f"Programas instalados — somente leitura ({len(programas)} exibidos)")
+    for programa in programas:
+        print(f"- {programa.resumo()}")
+    return 0
+
+
+def cmd_diagnosticos(args) -> int:
+    print("Diagnósticos — Rota do Jogo + benchmark leve")
+    resultados = medir_rota(quantidade=args.quantidade)
+    for resultado in resultados:
+        print(resultado.resumo())
+    melhor = melhor_alvo(resultados)
+    if melhor:
+        print(f"Melhor resposta medida: {melhor.alvo} ({melhor.media_ms} ms)")
+    benchmark = executar_benchmark()
+    historico = HistoricoBenchmark(ARQUIVO_BENCHMARK)
+    historico.adicionar(benchmark)
+    print(benchmark.resumo())
+    print(historico.comparacao())
+    return 0
+
+
+def cmd_recuperacao(_args) -> int:
+    print("Recuperação — Central Desfazer")
+    print("Ponto de restauração: planejado antes de ajuste sério; nesta versão ele ainda não é criado.")
+    return cmd_desfazer(_args)
+
+
 def cmd_sobre(_args) -> int:
     print(texto_sobre())
     return 0
@@ -104,6 +166,13 @@ def main(argv: list[str] | None = None) -> int:
     rota.add_argument("alvos", nargs="*", help="Servidores/regiões para medir")
     rota.add_argument("-n", "--quantidade", type=int, default=4)
     sub.add_parser("inicializacao", help="Itens que abrem com o sistema")
+    sub.add_parser("modo-jogo", help="Modo Jogo: análise de energia/rede/USB/mouse")
+    sub.add_parser("otimizar", help="Análise de limpeza e inicialização com selos")
+    programas = sub.add_parser("programas", help="Programas instalados (somente leitura)")
+    programas.add_argument("--limite", type=int, default=300)
+    diagnosticos = sub.add_parser("diagnosticos", help="Rota do Jogo + benchmark leve")
+    diagnosticos.add_argument("-n", "--quantidade", type=int, default=4)
+    sub.add_parser("recuperacao", help="Recuperação e Central Desfazer")
     sub.add_parser("desfazer", help="Central Desfazer")
     sub.add_parser("sobre", help="Sobre a Mira Certa Tech")
     sub.add_parser("gui", help="Abrir interface gráfica (Tkinter)")
@@ -114,6 +183,11 @@ def main(argv: list[str] | None = None) -> int:
         "meu-pc": cmd_meu_pc,
         "rota": cmd_rota,
         "inicializacao": cmd_inicializacao,
+        "modo-jogo": cmd_modo_jogo,
+        "otimizar": cmd_otimizar,
+        "programas": cmd_programas,
+        "diagnosticos": cmd_diagnosticos,
+        "recuperacao": cmd_recuperacao,
         "desfazer": cmd_desfazer,
         "sobre": cmd_sobre,
         "gui": cmd_gui,
