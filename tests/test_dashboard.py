@@ -76,3 +76,29 @@ class TestDashboard(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestVisualV04(unittest.TestCase):
+    def test_medidor_png_valido_e_suave(self):
+        import base64
+
+        from app.gui import medidor_png_b64
+
+        png = base64.b64decode(medidor_png_b64(96, "#38d977"))
+        self.assertTrue(png.startswith(b"\x89PNG"))
+        self.assertGreater(len(png), 1000)
+
+    def test_asset_teczinho_png(self):
+        import base64
+
+        from app.assets import TECZINHO_PNG_B64
+
+        png = base64.b64decode(TECZINHO_PNG_B64)
+        self.assertTrue(png.startswith(b"\x89PNG"))
+
+    def test_temas_claro_e_escuro_completos(self):
+        from app.gui import TEMAS
+
+        self.assertEqual(set(TEMAS), {"claro", "escuro"})
+        self.assertEqual(set(TEMAS["claro"]), set(TEMAS["escuro"]))
+        self.assertEqual(TEMAS["claro"]["CABECALHO"], "#ffffff")

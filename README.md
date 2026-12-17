@@ -24,7 +24,7 @@ Plano completo em [docs/plano-mira-certa-hub.md](docs/plano-mira-certa-hub.md) e
 
 Detalhes em [docs/roteiro-mvp.md](docs/roteiro-mvp.md).
 
-## Como rodar o Mira Certa Hub (v0.3, somente leitura)
+## Como rodar o Mira Certa Hub (v0.4, somente leitura)
 
 Requer Python 3.10+ e nenhuma dependência externa. Na pasta do projeto:
 
@@ -40,7 +40,7 @@ python -m app diagnosticos   # Rota do Jogo + benchmark leve com histórico
 python -m app recuperacao    # Central Desfazer e ponto de restauração planejado
 python -m app desfazer       # Central Desfazer
 python -m app sobre          # Mira Certa Tech e links oficiais
-python -m app gui            # dashboard com medidor, cartões e menu lateral
+python -m app gui            # dashboard, tema claro/escuro no cabeçalho
 python -m unittest discover -s tests   # testes automatizados
 ```
 
@@ -58,15 +58,18 @@ O script **não altera nenhuma configuração** — só lê informações da má
 
 ## Status
 
-**v0.3 funcional (somente leitura)**: dashboard original Mira Certa no
-Início — medidor circular da nota de saúde, cartões de processador, RAM,
-disco e inicialização com mini barras de dados reais, lista "merece
-atenção", cartão do Teczinho com indicação do dia e atalhos da página,
-Instagram e grupo. Menu lateral com Início, Modo Jogo, Otimizar, Meu PC,
-Programas, Diagnósticos, Recuperação e Sobre; análise de limpeza com
-tamanhos estimados sem apagar, inicialização com selos, programas
-instalados, benchmark leve com histórico local, Rota do Jogo fase 1 e
-Central Desfazer visível. Identidade visual própria grafite/roxo/amarelo.
+**v0.4 funcional (somente leitura)**: visual no espírito da página Mira
+Certa — cabeçalho branco com o mascote Teczinho, título em fonte limpa,
+fundo claro, cartões brancos e menu lateral roxo. Dashboard no Início
+com medidor circular suave da nota de saúde (sem serrilhamento) e
+tema claro/escuro alternável,
+cartões de processador, RAM, disco e inicialização com mini barras de
+dados reais, lista "merece atenção", cartão do Teczinho com indicação
+do dia e atalhos da página, Instagram e grupo. Menu lateral com Início,
+Modo Jogo, Otimizar, Meu PC, Programas, Diagnósticos, Recuperação e
+Sobre; análise de limpeza com tamanhos estimados sem apagar,
+inicialização com selos, programas instalados, benchmark leve com
+histórico local, Rota do Jogo fase 1 e Central Desfazer visível.
 Testes automatizados cobrem a lógica pura. Próximo passo: primeiro ajuste
 reversível, um por vez (confirmar → aplicar → desfazer), medindo
 antes/depois.

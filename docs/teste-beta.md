@@ -1,4 +1,4 @@
-# Teste beta — Mira Certa Hub v0.3 (somente leitura)
+# Teste beta — Mira Certa Hub v0.4 (somente leitura)
 
 Autorização do Marcos (17/12/2026): executar/testar versões beta no PC
 dele a critério do Price, atualizando aos poucos. Limites combinados:
@@ -63,3 +63,39 @@ dele a critério do Price, atualizando aos poucos. Limites combinados:
   só em padrões genéricos de dashboard — sem copiar visual, textos ou
   assets de outro programa.
 - Continua somente leitura: nenhum ajuste é aplicado nesta versão.
+
+## Novidades da v0.4 para conferir no beta
+
+- Feedback visual do Marcos aplicado: cabeçalho superior branco com o
+  mascote Teczinho ao lado do título Mira Certa Hub em fonte limpa
+  (Segoe UI), fundo claro e cartões brancos no espírito da página
+  Mira Certa, menu lateral roxo escuro.
+- Medidor da nota de saúde renderizado com cobertura antisserrilhada:
+  a barra verdinha não tem mais serrilhamento nas bordas.
+- Atalhos da página, Instagram e grupo também no cabeçalho.
+- Tema claro/escuro alternável no botão do cabeçalho (ou
+  `python -m app gui --tema escuro`): claro com topo branco no
+  espírito da página, escuro grafite/roxo para jogar à noite.
+  Organização de dashboard em padrões genéricos, identidade Mira
+  Certa própria — sem copiar visual, textos ou assets de outro
+  programa.
+- Continua somente leitura: nenhum ajuste é aplicado nesta versão.
+
+## Caminho futuro: do Python ao aplicativo final
+
+Hoje o beta roda via Python (`python -m app gui`), o que é ótimo para
+testar rápido, mas ainda não é o aplicativo final para o público.
+Caminho planejado, nesta ordem:
+
+1. **Executável Windows** empacotado (PyInstaller ou Nuitka) gerando
+   `MiraCertaHub.exe` único, sem exigir Python instalado, com ícone
+   do Teczinho e versão embutida.
+2. **Assinatura digital** do executável para reduzir alerta do
+   SmartScreen/antivírus — programa novo sem assinatura que mexe em
+   configurações sempre levanta suspeita, e confiança é o produto.
+3. **Instalador** simples (Inno Setup) com atalho na Área de
+   Trabalho, desinstalador limpo e atualização verificada.
+4. **Distribuição pela Mira Certa**: download na página/Instagram/
+   grupo, notas de versão e canal de feedback do beta.
+5. Só depois, funções que aplicam ajuste — uma por vez, com
+   confirmação, valor original guardado e desfazer testado.

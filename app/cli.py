@@ -146,10 +146,10 @@ def cmd_sobre(_args) -> int:
     return 0
 
 
-def cmd_gui(_args) -> int:
+def cmd_gui(args) -> int:
     from .gui import abrir_gui
 
-    return abrir_gui()
+    return abrir_gui(getattr(args, "tema", "claro"))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -175,7 +175,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("recuperacao", help="Recuperação e Central Desfazer")
     sub.add_parser("desfazer", help="Central Desfazer")
     sub.add_parser("sobre", help="Sobre a Mira Certa Tech")
-    sub.add_parser("gui", help="Abrir interface gráfica (Tkinter)")
+    gui = sub.add_parser("gui", help="Abrir interface gráfica (Tkinter)")
+    gui.add_argument("--tema", choices=["claro", "escuro"], default="claro",
+                     help="Tema inicial da interface")
 
     args = parser.parse_args(argv)
     comandos = {
