@@ -1,0 +1,18 @@
+# Relatórios de diagnóstico gerados na máquina do usuário
+diagnostico-*.txt
+*.log
+
+# Backups e pontos de restauração exportados
+backups/
+
+# Arquivos temporários e de editor
+*.tmp
+*.swp
+.vscode/
+.idea/
+
+# Credenciais e dados pessoais — nunca versionar
+.env
+*.env.*
+credentials*
+*secret*

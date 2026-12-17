@@ -1,0 +1,35 @@
+# Otimizador de PC
+
+Otimizador de PC para Windows focado em **latência pra jogo** e **debloat leve** — seguro, transparente e reversível. Nada de apagar coisa no escuro: cada ajuste mostra o que faz, cria ponto de restauração/backup antes e tem como desfazer.
+
+## Princípios
+
+- **Somente leitura primeiro**: o diagnóstico lê a máquina sem alterar configuração nenhuma.
+- **Ponto de restauração** antes de qualquer mudança séria.
+- **Reversível**: todo ajuste aplicado pelo app pode ser desfeito.
+- **Sem tweak milagroso** de registro sem prova e sem volta.
+- **Sem desativar segurança** (Defender, firewall, atualizações) por padrão.
+- Explicações em português simples: ganho esperado e risco de cada ajuste.
+
+## MVP (primeira versão)
+
+1. **Diagnóstico** — CPU, GPU, RAM, SSD, Windows, drivers, plano de energia, Modo Jogo/HAGS, inicialização, ping e processos pesados.
+2. **Latência pra jogo** — plano de energia alto desempenho, Modo Jogo, aceleração de GPU, mouse sem aceleração, rede (DNS e ajustes seguros), overlays desnecessários.
+3. **Debloat leve** — listar apps pré-instalados e serviços opcionais; o usuário escolhe o que sai, nada é removido sem confirmação.
+4. **Inicialização** — o que abre com o Windows e o impacto de cada item.
+5. **Limpeza** — temporários, cache e lixeira, com tamanho antes/depois.
+6. **Desfazer** — restaurar qualquer ajuste feito pelo app.
+
+Detalhes em [docs/roteiro-mvp.md](docs/roteiro-mvp.md).
+
+## Como rodar o diagnóstico (somente leitura)
+
+1. Baixe `scripts/diagnostico-somente-leitura.ps1`.
+2. Clique com o botão direito no arquivo → **Executar com o PowerShell**.
+3. O relatório é salvo na Área de Trabalho como `diagnostico-pczao.txt`.
+
+O script **não altera nenhuma configuração** — só lê informações da máquina.
+
+## Status
+
+Projeto em construção. Próximos passos: rodar o diagnóstico na máquina alvo, medir antes/depois em jogo (FPS, frametime e ping) e montar a primeira versão com interface leve.
