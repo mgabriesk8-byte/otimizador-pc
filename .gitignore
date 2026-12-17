@@ -16,3 +16,7 @@ backups/
 *.env.*
 credentials*
 *secret*
+
+# Python
+__pycache__/
+*.pyc

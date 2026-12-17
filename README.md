@@ -24,6 +24,25 @@ Plano completo em [docs/plano-mira-certa-hub.md](docs/plano-mira-certa-hub.md) e
 
 Detalhes em [docs/roteiro-mvp.md](docs/roteiro-mvp.md).
 
+## Como rodar o Mira Certa Hub (v0.1, somente leitura)
+
+Requer Python 3.10+ e nenhuma dependência externa. Na pasta do projeto:
+
+```bash
+python -m app saude          # nota de saúde e itens de atenção
+python -m app meu-pc         # resumo do hardware, sem dados pessoais
+python -m app rota           # Rota do Jogo: ping/jitter/perda (alvos configuráveis)
+python -m app inicializacao  # itens que abrem com o sistema
+python -m app desfazer       # Central Desfazer
+python -m app sobre          # Mira Certa Tech e links oficiais
+python -m app gui            # interface gráfica (Tkinter, grafite/roxo/amarelo)
+python -m unittest discover -s tests   # testes automatizados
+```
+
+Nesta versão **nada é aplicado**: analisar → mostrar → confirmar → aplicar
+é a regra, e a etapa de aplicar entra depois, ajuste a ajuste, sempre com
+valor original guardado na Central Desfazer.
+
 ## Como rodar o diagnóstico (somente leitura)
 
 1. Baixe `scripts/diagnostico-somente-leitura.ps1`.
@@ -34,4 +53,8 @@ O script **não altera nenhuma configuração** — só lê informações da má
 
 ## Status
 
-Projeto em construção. Próximos passos: rodar o diagnóstico na máquina alvo, medir antes/depois em jogo (FPS, frametime e ping) e montar a primeira versão com interface leve.
+**v0.1 funcional (somente leitura)**: nota de saúde, Meu PC, Rota do Jogo
+fase 1, Inicialização, Central Desfazer (registro) e interface Tkinter,
+com testes automatizados. Próximos passos: rodar no PC alvo, leitura de
+segurança/energia/Modo Jogo no Windows e primeiro ajuste reversível
+(confirmar → aplicar → desfazer) medindo antes/depois.
