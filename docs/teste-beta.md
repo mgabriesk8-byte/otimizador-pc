@@ -1,4 +1,4 @@
-# Teste beta — Mira Certa Hub v0.4 (somente leitura)
+# Teste beta — Mira Certa Hub v0.5 (somente leitura)
 
 Autorização do Marcos (17/12/2026): executar/testar versões beta no PC
 dele a critério do Price, atualizando aos poucos. Limites combinados:
@@ -99,3 +99,16 @@ Caminho planejado, nesta ordem:
    grupo, notas de versão e canal de feedback do beta.
 5. Só depois, funções que aplicam ajuste — uma por vez, com
    confirmação, valor original guardado e desfazer testado.
+
+## Novidades da v0.5 para conferir no beta
+
+- Feedback do Marcos aplicado: ícones das guias do menu lateral
+  limpos, sem barra/quadradinho atrás do ícone. Glifos próprios
+  desenhados em código (casa, controle, velocímetro, monitor,
+  grade, pulso, escudo e informação), PNG transparente com borda
+  suave, roxo claro no repouso e amarelo na seção ativa, nos dois
+  temas, com hover e indicador fino de seleção.
+- Sem copiar ícones, imagens ou layout de outro programa: só o
+  padrão genérico de ícone limpo ao lado do nome da seção, nas
+  cores Mira Certa.
+- Continua somente leitura: nenhum ajuste é aplicado nesta versão.

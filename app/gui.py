@@ -1,4 +1,4 @@
-"""Interface gráfica Tkinter do Mira Certa Hub v0.4.
+"""Interface gráfica Tkinter do Mira Certa Hub v0.5.
 
 Visual original da Mira Certa Tech, no espírito da página: cabeçalho
 branco com o Teczinho, fundo claro, cartões brancos e roxo/amarelo.
@@ -31,6 +31,7 @@ from .analysis import (
 from .core import CentralDesfazer, melhor_alvo
 from .assets import TECZINHO_PNG_B64
 from .dashboard import cor_estado, montar_dashboard
+from .icons import icone_png_b64
 from .links import ASSINATURA, LINKS, MASCOTE, NOME_APP, texto_sobre
 from .network import medir_rota
 from .system_info import (
@@ -52,14 +53,16 @@ TEMAS = {
         "BORDA": "#e3dcf5", "TEXTO": "#241a33", "TEXTO_MENU": "#f5f1ff",
         "MUTED": "#6f6390", "ROXO_BOTAO": "#4a2b8f", "TRILHA": "#e7e0f7",
         "CABECALHO": "#ffffff", "CAB_TEXTO": "#2b1650",
-        "DESTAQUE": "#2b1650",
+        "DESTAQUE": "#2b1650", "MENU_ATIVO": "#3d2270",
+        "MENU_HOVER": "#35205e", "ICONE_MENU": "#c9b8f5",
     },
     "escuro": {
         "FUNDO": "#17121f", "MENU": "#201631", "CARTAO": "#241a33",
         "BORDA": "#3a2c55", "TEXTO": "#f5f1ff", "TEXTO_MENU": "#f5f1ff",
         "MUTED": "#b8a9d9", "ROXO_BOTAO": "#3a2760", "TRILHA": "#3a2c55",
         "CABECALHO": "#201631", "CAB_TEXTO": "#ffd21f",
-        "DESTAQUE": "#ffd21f",
+        "DESTAQUE": "#ffd21f", "MENU_ATIVO": "#33204f",
+        "MENU_HOVER": "#2a1b42", "ICONE_MENU": "#b8a9d9",
     },
 }
 
@@ -76,6 +79,9 @@ TRILHA = TEMAS["claro"]["TRILHA"]
 CABECALHO = TEMAS["claro"]["CABECALHO"]
 CAB_TEXTO = TEMAS["claro"]["CAB_TEXTO"]
 DESTAQUE = TEMAS["claro"]["DESTAQUE"]
+MENU_ATIVO = TEMAS["claro"]["MENU_ATIVO"]
+MENU_HOVER = TEMAS["claro"]["MENU_HOVER"]
+ICONE_MENU = TEMAS["claro"]["ICONE_MENU"]
 
 PASTA_APP = Path.home() / ".mira-certa-hub"
 ARQUIVO_DESFAZER = PASTA_APP / "central-desfazer.json"
@@ -183,6 +189,7 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
     def montar(tema: str = "claro") -> None:
         global FUNDO, MENU, CARTAO, BORDA, TEXTO, TEXTO_MENU, MUTED
         global ROXO_BOTAO, TRILHA, CABECALHO, CAB_TEXTO, DESTAQUE
+        global MENU_ATIVO, MENU_HOVER, ICONE_MENU
         paleta = TEMAS[tema]
         FUNDO, MENU, CARTAO = paleta["FUNDO"], paleta["MENU"], paleta["CARTAO"]
         BORDA, TEXTO = paleta["BORDA"], paleta["TEXTO"]
@@ -190,6 +197,8 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
         ROXO_BOTAO, TRILHA = paleta["ROXO_BOTAO"], paleta["TRILHA"]
         CABECALHO, CAB_TEXTO = paleta["CABECALHO"], paleta["CAB_TEXTO"]
         DESTAQUE = paleta["DESTAQUE"]
+        MENU_ATIVO, MENU_HOVER = paleta["MENU_ATIVO"], paleta["MENU_HOVER"]
+        ICONE_MENU = paleta["ICONE_MENU"]
         janela.configure(bg=FUNDO)
         for filho in janela.winfo_children():
             filho.destroy()
@@ -278,11 +287,24 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                 filho.destroy()
             rolagem.yview_moveto(0)
 
+        secao_atual = {"nome": "Início"}
+
+        def pintar_menu() -> None:
+            for nome, item in botoes_menu.items():
+                ativo = nome == secao_atual["nome"]
+                fundo = MENU_ATIVO if ativo else (
+                    MENU_HOVER if item["hover"] else MENU)
+                item["linha"].configure(bg=fundo)
+                item["indicador"].configure(bg=AMARELO if ativo else fundo)
+                item["icone"].configure(bg=fundo, image=item["img_ativo" if ativo else "img"])
+                item["texto"].configure(
+                    bg=fundo, fg=AMARELO if ativo else TEXTO_MENU,
+                    font=(FONTE, 12, "bold" if ativo else "normal"))
+
         def marcar_menu(secao: str) -> None:
             titulo.configure(text=secao)
-            for nome, botao in botoes_menu.items():
-                botao.configure(bg=AMARELO if nome == secao else MENU,
-                                fg=MENU if nome == secao else TEXTO_MENU)
+            secao_atual["nome"] = secao
+            pintar_menu()
 
         def cartao(pai, **kwargs):
             return tk.Frame(pai, bg=CARTAO, padx=16, pady=14,
@@ -531,19 +553,36 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             "Sobre": texto_sobre,
         }
 
+        # Ícones limpos, sem quadradinho atrás: glifo próprio em PNG
+        # transparente, roxo claro no repouso e amarelo no ativo.
+        janela._icones_menu = []
         for secao in SECOES:
             if secao == "Início":
                 comando = mostrar_inicio
             else:
                 comando = lambda s=secao: mostrar_texto(s, acoes[s]())
-            botao = tk.Button(
-                menu, text=secao, anchor="w", relief="flat",
-                bg=MENU, fg=TEXTO_MENU, activebackground=ROXO_BOTAO,
-                activeforeground=TEXTO_MENU,
-                font=(FONTE, 12, "bold"), padx=16, pady=9, command=comando,
-            )
-            botao.pack(fill="x", padx=10, pady=2)
-            botoes_menu[secao] = botao
+            linha = tk.Frame(menu, bg=MENU, cursor="hand2")
+            linha.pack(fill="x", padx=8, pady=1)
+            indicador = tk.Frame(linha, bg=MENU, width=3)
+            indicador.pack(side="left", fill="y")
+            img = tk.PhotoImage(data=icone_png_b64(secao, ICONE_MENU)).subsample(2, 2)
+            img_ativo = tk.PhotoImage(data=icone_png_b64(secao, AMARELO)).subsample(2, 2)
+            janela._icones_menu += [img, img_ativo]
+            icone = tk.Label(linha, image=img, bg=MENU)
+            icone.pack(side="left", padx=(12, 10), pady=7)
+            texto = tk.Label(linha, text=secao, bg=MENU, fg=TEXTO_MENU,
+                             font=(FONTE, 12), anchor="w")
+            texto.pack(side="left", fill="x", expand=True, pady=7)
+            item = {"linha": linha, "indicador": indicador, "icone": icone,
+                    "texto": texto, "img": img, "img_ativo": img_ativo,
+                    "hover": False}
+            botoes_menu[secao] = item
+            for widget in (linha, indicador, icone, texto):
+                widget.bind("<Button-1>", lambda _e, c=comando: c())
+                widget.bind("<Enter>", lambda _e, i=item: (
+                    i.__setitem__("hover", True), pintar_menu()))
+                widget.bind("<Leave>", lambda _e, i=item: (
+                    i.__setitem__("hover", False), pintar_menu()))
 
         rodape = tk.Frame(menu, bg=MENU)
         rodape.pack(side="bottom", fill="x", padx=14, pady=16)

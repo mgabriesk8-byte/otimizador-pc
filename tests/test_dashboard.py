@@ -102,3 +102,26 @@ class TestVisualV04(unittest.TestCase):
         self.assertEqual(set(TEMAS), {"claro", "escuro"})
         self.assertEqual(set(TEMAS["claro"]), set(TEMAS["escuro"]))
         self.assertEqual(TEMAS["claro"]["CABECALHO"], "#ffffff")
+
+
+class TestIconesV05(unittest.TestCase):
+    def test_todas_secoes_tem_icone_png_transparente(self):
+        import base64
+
+        from app.gui import SECOES
+        from app.icons import SECOES_COM_ICONE, icone_png_b64
+
+        self.assertEqual(tuple(SECOES), SECOES_COM_ICONE)
+        for secao in SECOES:
+            for cor in ("#c9b8f5", "#ffd21f"):
+                png = base64.b64decode(icone_png_b64(secao, cor))
+                self.assertTrue(png.startswith(b"\x89PNG"), secao)
+                # IHDR: largura/altura 44 e tipo de cor 6 (RGBA, com alfa)
+                self.assertEqual(png[16:24], (44).to_bytes(4, "big") + (44).to_bytes(4, "big"))
+                self.assertEqual(png[25], 6)
+
+    def test_icone_secao_desconhecida_falha(self):
+        from app.icons import icone_png_b64
+
+        with self.assertRaises(ValueError):
+            icone_png_b64("Inexistente", "#ffd21f")
