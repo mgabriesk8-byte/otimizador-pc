@@ -1,0 +1,78 @@
+"""Testes da lógica pura da dashboard v0.3."""
+
+import unittest
+from datetime import date
+
+from app.core import Verificacao
+from app.dashboard import (
+    INDICACOES,
+    arco_nota,
+    cor_estado,
+    indicacao_do_dia,
+    montar_dashboard,
+)
+
+
+def _info():
+    return {
+        "processador": "CPU de teste",
+        "nucleos_logicos": 16,
+        "memoria_total_gb": 31.2,
+        "disco_total_gb": 1000.0,
+        "disco_livre_gb": 250.0,
+        "disco_livre_percentual": 25.0,
+    }
+
+
+def _verificacoes():
+    return [
+        Verificacao("Espaço em disco", "ok", peso=30, detalhe="250 GB livres"),
+        Verificacao("Memória RAM", "ok", peso=20, detalhe="31,2 GB"),
+        Verificacao("Processador", "ok", peso=20, detalhe="16 núcleos"),
+        Verificacao("Inicialização", "atencao", peso=15, detalhe="12 itens",
+                    sugestao="Revise o que abre junto."),
+        Verificacao("Segurança do sistema", "desconhecido", peso=15),
+    ]
+
+
+class TestDashboard(unittest.TestCase):
+    def test_arco_nota_limites(self):
+        self.assertEqual(arco_nota(0), 0.0)
+        self.assertEqual(arco_nota(50), 135.0)
+        self.assertEqual(arco_nota(100), 270.0)
+        self.assertEqual(arco_nota(150), 270.0)
+        self.assertEqual(arco_nota(-10), 0.0)
+
+    def test_indicacao_do_dia_rotaciona_e_e_estavel(self):
+        hoje = date(2026, 12, 17)
+        self.assertEqual(indicacao_do_dia(hoje), indicacao_do_dia(hoje))
+        self.assertIn(indicacao_do_dia(hoje), INDICACOES)
+        semana = {indicacao_do_dia(date(2026, 12, dia)) for dia in range(14, 21)}
+        self.assertGreater(len(semana), 1)
+
+    def test_montar_dashboard_cartoes_e_atencao(self):
+        dados = montar_dashboard(_info(), _verificacoes(), 12, hoje=date(2026, 12, 17))
+        self.assertEqual([c.titulo for c in dados.cartoes],
+                         ["Processador", "Memória RAM", "Disco", "Inicialização"])
+        self.assertTrue(all(0.0 <= c.fracao <= 1.0 for c in dados.cartoes))
+        disco = dados.cartoes[2]
+        self.assertAlmostEqual(disco.fracao, 0.75)
+        self.assertEqual([v.nome for v in dados.atencao],
+                         ["Inicialização", "Segurança do sistema"])
+        self.assertEqual(dados.arco_graus, arco_nota(dados.nota))
+        self.assertTrue(dados.indicacao)
+
+    def test_montar_dashboard_sem_dados_nao_quebra(self):
+        dados = montar_dashboard({}, [], 0, hoje=date(2026, 12, 17))
+        self.assertEqual(dados.nota, 0)
+        self.assertEqual(len(dados.cartoes), 4)
+        self.assertEqual(dados.atencao, [])
+
+    def test_cor_estado_conhecidos_e_padrao(self):
+        self.assertEqual(cor_estado("ok"), "#38d977")
+        self.assertEqual(cor_estado("problema"), "#ff5a6e")
+        self.assertEqual(cor_estado("qualquer"), "#b8a9d9")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,4 +1,4 @@
-# Teste beta — Mira Certa Hub v0.2 (somente leitura)
+# Teste beta — Mira Certa Hub v0.3 (somente leitura)
 
 Autorização do Marcos (17/12/2026): executar/testar versões beta no PC
 dele a critério do Price, atualizando aos poucos. Limites combinados:
@@ -49,3 +49,17 @@ dele a critério do Price, atualizando aos poucos. Limites combinados:
   do Jogo + benchmark leve e guarda histórico local comparável.
 - Recuperação mostra Central Desfazer e ponto de restauração apenas
   como planejado. Nenhum ajuste é aplicado nesta versão.
+
+
+## Novidades da v0.3 para conferir no beta
+
+- Início virou dashboard: medidor circular da nota de saúde, cartões de
+  processador/RAM/disco/inicialização com mini barras de dados reais,
+  lista "merece atenção" com selos coloridos e cartão do Teczinho com
+  indicação do dia e botões da página, Instagram e grupo de ofertas.
+- Seções em cartões com selos de risco/estado; janela redimensionável
+  com rolagem do conteúdo.
+- Identidade visual própria Mira Certa (grafite/roxo/amarelo), inspirada
+  só em padrões genéricos de dashboard — sem copiar visual, textos ou
+  assets de outro programa.
+- Continua somente leitura: nenhum ajuste é aplicado nesta versão.
