@@ -199,7 +199,7 @@ def abrir_gui() -> int:
             selo(linha, item.estado)
             tk.Label(linha, text=f"  {item.nome} — {item.detalhe}",
                      bg=CARTAO, fg=TEXTO, font=(FONTE, 11),
-                     wraplength=500, justify="left").pack(side="left", anchor="w")
+                     wraplength=430, justify="left").pack(side="left", anchor="w")
             if item.sugestao:
                 tk.Label(caixa_atencao, text=f"      {item.sugestao}",
                          bg=CARTAO, fg=MUTED, font=(FONTE, 10),
@@ -252,7 +252,7 @@ def abrir_gui() -> int:
             linha.pack(fill="x", pady=4)
             selo(linha, item.estado)
             tk.Label(linha, text=f"  {item.nome}: {item.detalhe}", bg=CARTAO,
-                     fg=TEXTO, font=(FONTE, 11), wraplength=760,
+                     fg=TEXTO, font=(FONTE, 11), wraplength=700,
                      justify="left").pack(side="left", anchor="w")
 
         tk.Label(corpo, text="Leitura apenas: nenhuma configuração foi alterada.",
@@ -276,15 +276,15 @@ def abrir_gui() -> int:
                 linha.pack(fill="x", pady=3)
                 selo(linha, casamento.group(1))
                 tk.Label(linha, text=f"  {casamento.group(2)}", bg=CARTAO,
-                         fg=TEXTO, font=(FONTE, 11), wraplength=760,
+                         fg=TEXTO, font=(FONTE, 11), wraplength=700,
                          justify="left").pack(side="left", anchor="w")
             elif len(linha_texto) < 64 and not linha_texto.startswith(("-", " ")):
                 tk.Label(caixa, text=linha_texto, bg=CARTAO, fg=AMARELO,
-                         font=(FONTE, 13, "bold"), wraplength=820,
+                         font=(FONTE, 13, "bold"), wraplength=760,
                          justify="left").pack(anchor="w", pady=(6, 4))
             else:
                 tk.Label(caixa, text=linha_texto, bg=CARTAO, fg=TEXTO,
-                         font=(FONTE, 11), wraplength=820,
+                         font=(FONTE, 11), wraplength=760,
                          justify="left").pack(anchor="w", pady=2)
         janela.update_idletasks()
 
