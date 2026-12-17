@@ -49,3 +49,40 @@ Nome de trabalho: **Magnata Control Center** (já existe pasta com esse nome no 
 - Recuperação: consertos rápidos, DISM/SFC guiado, backup de drivers.
 - Barra/overlay leve de CPU/RAM/GPU que some em tela cheia; manutenção automática opcional.
 - Espaço reservado para as funcionalidades do aplicativo do amigo do Marcos (nome ditado como "balão", ainda não confirmado) assim que ele confirmar nome/pasta e a inspeção segura for feita — entram como módulos próprios, sem copiar código/assets de terceiros.
+
+## Segunda passagem autorizada — 17/12/2026, noite
+
+Marcos autorizou clicar nas opções do HUB Pro aberto para ver as funções. Tentativa refeita: janela localizada e trazida para frente, mas a árvore de controles continuou vazia (0 elementos) e a captura da janela foi recusada pelo Windows. Sem controles legíveis, nenhum clique às cegas foi feito e nenhuma ação de alteração foi executada. O mapa abaixo detalha as funções por seção a partir da página oficial pública, registrado só como estrutura/fluxo genérico para produto próprio.
+
+### Funções por seção (detalhe)
+
+- **Início:** análise rápida com nota 0–100, itens de atenção com atalho para a tela certa, correção em lote com revisão item a item e ponto de restauração, análise profunda opcional, busca de ferramentas tolerante a erro, conteúdo do canal no topo.
+- **Pós-formatação:** assistente em etapas com progresso, plano revisável antes de executar, perfis de intensidade desmarcáveis, retomada após reiniciar, instalação de programas por gerenciador oficial.
+- **Programas:** kits de instalação por perfil, busca em catálogo oficial, atualização em lote um por vez, desinstalação em lote com sobras e filtro de sem uso, mira para identificar programa pela janela/ícone, apps pré-instalados com selo de risco e reinstalação.
+- **Otimizar:** limpeza com recomendados pré-marcados, liberar memória, manutenção automática, liberar espaço com prévia, mapa do disco com filtros, duplicados por conteúdo com prévia e proteção contra apagar todas as cópias, ajustes com selo de risco e valor original, energia, inicialização com tempo de boot, selos e atraso programado.
+- **Meu PC:** hardware, desempenho ao vivo, processos/serviços, copiar resumo e relatório sem dados pessoais, saúde de discos, drivers com backup/restauração e ignorar aparelho, bateria, modo jogo reversível, requisitos do sistema novo item a item.
+- **Diagnósticos:** benchmark em categorias com referência simples e comparação antes/depois, internet com histórico e sub-aba de conexão, verificação com antivírus do sistema, testes de periféricos, teste de mídia removível falsificada.
+- **Recuperação:** consertos rápidos, reparo guiado com verificação prévia, pontos de restauração, mídia de instalação, reiniciar especial, Central Desfazer item a item, backup pré-formatação de drivers e redes.
+- **Configurações/Sobre:** tema, idioma, avisos, acessibilidade, barra de desempenho, atualização e voltar versão, redes sociais e ofertas do canal, tarefas em segundo plano com progresso visível.
+
+## Marca Mira Certa Tech dentro do otimizador
+
+Ideia do Marcos: em vez da marca do canal de referência, o nosso otimizador divulga a **Mira Certa Tech** — página de ofertas, Instagram @miracertatech e grupo de ofertas no WhatsApp — sem poluir a experiência.
+
+- **Nome sugerido:** **Mira Certa Hub** ou **Teczinho Otimizador** (decisão do Marcos). Assinatura discreta: "by Mira Certa Tech — Indicação sem erro".
+- **Topo da tela Início:** cartão pequeno do Teczinho com uma oferta/indicação do dia e botão para a página — equivalente funcional ao cartão de conteúdo do canal na referência, mas com a nossa marca e sem travar o uso.
+- **Menu lateral, rodapé:** três atalhos fixos e discretos — Página de ofertas, Instagram e Grupo no WhatsApp — com os ícones próprios da Mira Certa.
+- **Tela Sobre:** história curta da Mira Certa, links oficiais, transparência de afiliado e botão de sugestões.
+- **Momentos naturais de divulgação:** após benchmark ("quer peça nova? confere as indicações"), após diagnóstico de disco cheio ou hardware fraco (sugestão de upgrade com link da página), e no relatório compartilhável (assinatura Mira Certa no rodapé do texto copiado).
+- **Regras de UX:** divulgação nunca bloqueia função, sem pop-up repetitivo, opção de ocultar o cartão de ofertas nas configurações, links sempre para os canais oficiais já existentes.
+- **Identidade visual:** roxo escuro + amarelo da Mira Certa, Teczinho como mascote próprio, linguagem de sócio em português, código e assets 100% nossos.
+
+## Espaço reservado — aplicativo do amigo ("balão")
+
+Marcos vai baixar um aplicativo do amigo, nome ditado como "balão" (ainda não confirmado). Verificação em 17/12/2026 à noite: nenhum arquivo novo óbvio com esse nome na Área de Trabalho ou Downloads; nada foi baixado nem executado por nós.
+
+Quando o arquivo estiver no PC:
+1. Inspecionar metadados e origem sem executar; conferir reputação e, se possível, hash/antivírus.
+2. Só abrir com autorização do Marcos e navegar somente leitura pelas funções.
+3. Registrar as funções úteis como ideias genéricas para módulos próprios do nosso otimizador, sem copiar código, textos ou assets.
+4. Priorizar o que a referência principal não tem — especialmente foco gamer/latência — para diferenciar o produto.
