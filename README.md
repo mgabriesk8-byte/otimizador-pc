@@ -1,6 +1,8 @@
-# Otimizador de PC
+# Mira Certa Hub — Otimizador de PC
 
-Otimizador de PC para Windows focado em **latência pra jogo** e **debloat leve** — seguro, transparente e reversível. Nada de apagar coisa no escuro: cada ajuste mostra o que faz, cria ponto de restauração/backup antes e tem como desfazer.
+Produto único da **Mira Certa Tech**: manutenção geral do Windows + modo jogo/latência, seguro, transparente e reversível. Nada de apagar coisa no escuro: cada ajuste mostra o que faz, cria ponto de restauração/backup antes e tem como desfazer.
+
+Plano completo em [docs/plano-mira-certa-hub.md](docs/plano-mira-certa-hub.md) e análise de referência em [docs/analise-hub-pro.md](docs/analise-hub-pro.md).
 
 ## Princípios
 
