@@ -86,3 +86,21 @@ Quando o arquivo estiver no PC:
 2. Só abrir com autorização do Marcos e navegar somente leitura pelas funções.
 3. Registrar as funções úteis como ideias genéricas para módulos próprios do nosso otimizador, sem copiar código, textos ou assets.
 4. Priorizar o que a referência principal não tem — especialmente foco gamer/latência — para diferenciar o produto.
+
+## Terceira passagem — 17/12/2026, 21h13
+
+Marcos pediu navegação guia por guia no HUB Pro aberto, com prints. Nova tentativa: duas janelas do programa localizadas e trazidas para frente, mas ambas com árvore de controles vazia (0 elementos) e captura de janela recusada pelo Windows. Nenhum clique às cegas e nenhuma alteração feita. O mapa de funções por guia acima segue válido; para refinar cartões/ícones/abas com fidelidade visual, os prints abaixo do Marcos são o caminho.
+
+### Prints pedidos ao Marcos (um por guia, janela maximizada, sem dados pessoais)
+
+1. **Início** — nota de saúde, itens de atenção e cartões do topo.
+2. **Pós-formatação** — etapas do assistente e cartão do plano.
+3. **Programas** — abas (instalar/atualizar/desinstalar/apps do Windows) e um cartão de kit.
+4. **Otimizar** — subseções de limpeza, ajustes, energia e inicialização, com selos visíveis.
+5. **Meu PC** — já recebido em 17/12 (visão geral); faltam Desempenho agora, Discos, Drivers, Bateria e Windows 11.
+6. **Diagnósticos** — benchmark, internet, vírus, periféricos e pendrive.
+7. **Recuperação** — consertos rápidos, reparar, restauração e Central Desfazer.
+8. **Configurações/Sobre** — tema, acessibilidade e barra de desempenho.
+9. **Menu lateral inteiro** — ícones de cada guia em tamanho legível, tema claro e escuro.
+
+Com esses prints, o Mira Certa Hub replica as funções e a organização genérica de cartões/abas com identidade, cores e ícones próprios.
