@@ -313,7 +313,7 @@ def _ram_windows() -> dict:
         return {}
     try:
         import ctypes
-        assinatura = int.from_bytes(b"RSMB", "little")
+        assinatura = 0x52534D42  # "RSMB" como DWORD da API do Windows
         tamanho = ctypes.windll.kernel32.GetSystemFirmwareTable(
             assinatura, 0, None, 0)
         if not tamanho:
@@ -343,6 +343,9 @@ def info_detalhada() -> dict:
             "HKEY_LOCAL_MACHINE",
             r"SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuild"))
         if produto:
+            # O registro mantém "Windows 10" em builds do Windows 11.
+            if build and build.isdigit() and int(build) >= 22000:
+                produto = produto.replace("Windows 10", "Windows 11")
             info["sistema"] = produto
         detalhes = " · ".join(p for p in (
             "64 bits" if "64" in str(info.get("arquitetura", "")) else None,
