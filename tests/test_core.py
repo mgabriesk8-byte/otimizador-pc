@@ -73,6 +73,14 @@ class TestPing(unittest.TestCase):
         saida = "Resposta: tempo=12ms\nReply: time=9.5ms tempo<1ms"
         self.assertEqual(extrair_tempos(saida), [12.0, 9.5, 1.0])
 
+    def test_extrair_tempos_regressao_typeerror_beta(self):
+        # Beta no Windows: stdout/stderr vazios ou em bytes derrubavam
+        # a medição com TypeError. Agora tudo vira lista segura.
+        self.assertEqual(extrair_tempos(None), [])
+        self.assertEqual(extrair_tempos(b""), [])
+        self.assertEqual(
+            extrair_tempos("tempo=7ms".encode("cp1252")), [7.0])
+
 
 class TestCentralDesfazer(unittest.TestCase):
     def test_registro_e_estados(self):

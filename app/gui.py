@@ -1,4 +1,4 @@
-"""Interface gráfica Tkinter do Mira Certa Hub v0.6.
+"""Interface gráfica Tkinter do Mira Certa Hub v0.7.
 
 Visual original da Mira Certa Tech, no espírito da página: cabeçalho
 branco com o Teczinho cercado por arco decorativo, fundo claro,
@@ -36,6 +36,8 @@ from .icons import icone_png_b64
 from .links import ASSINATURA, LINKS, MASCOTE, NOME_APP, texto_sobre
 from .network import medir_rota
 from .system_info import (
+    desempenho_agora,
+    info_detalhada,
     info_sistema,
     listar_inicializacao,
     resumo_meu_pc,
@@ -295,36 +297,36 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             return tela
 
         # --- cabeçalho branco com o Teczinho ----------------------------------
-        cabecalho = tk.Frame(janela, bg=CABECALHO, height=108,
+        cabecalho = tk.Frame(janela, bg=CABECALHO, height=126,
                              highlightbackground=BORDA, highlightthickness=1)
         cabecalho.pack(side="top", fill="x")
         cabecalho.pack_propagate(False)
-        arco_mascote = tk.Canvas(cabecalho, width=96, height=96, bg=CABECALHO,
+        arco_mascote = tk.Canvas(cabecalho, width=116, height=116, bg=CABECALHO,
                                  highlightthickness=0)
-        arco_mascote.pack(side="left", padx=(14, 10), pady=6)
+        arco_mascote.pack(side="left", padx=(16, 14), pady=5)
         # arco decorativo próprio em degradê azul -> roxo, com abertura
         # embaixo, sem cobrir o personagem
         for passo in range(56):
             inicio = 305 - passo * (250 / 56)
             cor_arco = _misturar(AZUL_CLARO, "#7c3aed", passo / 55)
             arco_mascote.create_arc(
-                7, 7, 89, 89, start=inicio, extent=-(250 / 56) - 1.5,
-                style="arc", outline=cor_arco, width=5)
+                6, 6, 110, 110, start=inicio, extent=-(250 / 56) - 1.5,
+                style="arc", outline=cor_arco, width=6)
         try:
             mascote_img = tk.PhotoImage(data=TECZINHO_PNG_B64).subsample(3, 3)
             janela._mascote_img = mascote_img  # segura a referência
-            arco_mascote.create_image(48, 48, image=mascote_img)
+            arco_mascote.create_image(58, 58, image=mascote_img)
         except Exception:
-            arco_mascote.create_text(48, 48, text="💀", fill=CAB_TEXTO,
+            arco_mascote.create_text(58, 58, text="💀", fill=CAB_TEXTO,
                                      font=(FONTE, 28))
         titulos = tk.Frame(cabecalho, bg=CABECALHO)
-        titulos.pack(side="left", pady=14)
+        titulos.pack(side="left", padx=(10, 0), pady=18)
         tk.Label(titulos, text=NOME_APP, bg=CABECALHO, fg=CAB_TEXTO,
-                 font=(FONTE, 24, "bold")).pack(anchor="w")
+                 font=(FONTE, 27, "bold")).pack(anchor="w")
         tk.Label(titulos, text=f"{MASCOTE} cuida do seu PC · Indicação sem erro",
                  bg=CABECALHO, fg=MUTED, font=(FONTE, 11)).pack(anchor="w")
         atalhos = tk.Frame(cabecalho, bg=CABECALHO)
-        atalhos.pack(side="right", padx=18, pady=24)
+        atalhos.pack(side="right", padx=18, pady=34)
         botao_degrade(atalhos,
                       "🌙 Tema escuro" if tema == "claro" else "☀️ Tema claro",
                       lambda: montar("escuro" if tema == "claro" else "claro"),
@@ -659,10 +661,152 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                 ]
             return "\n".join(linhas)
 
+        def mostrar_meu_pc(aba: str = "Visão geral") -> None:
+            """Meu PC em cartões ricos somente leitura (padrões genéricos)."""
+            marcar_menu("Meu PC")
+            limpar_corpo()
+            info = info_detalhada()
+            resumo = resumo_meu_pc(info)
+
+            cab = tk.Frame(corpo, bg=FUNDO)
+            cab.pack(fill="x", pady=(2, 10))
+            tk.Label(cab, text="Componentes e sistema desta máquina, sem dados pessoais.",
+                     bg=FUNDO, fg=MUTED, font=(FONTE, 11)).pack(side="left")
+            estado = tk.Label(cab, text="", bg=FUNDO, fg=AZUL,
+                              font=(FONTE, 10, "bold"))
+            estado.pack(side="right", padx=(10, 0))
+
+            def copiar() -> None:
+                janela.clipboard_clear()
+                janela.clipboard_append(resumo)
+                estado.configure(text="Resumo copiado ✓")
+
+            def salvar() -> None:
+                from tkinter import filedialog
+                caminho = filedialog.asksaveasfilename(
+                    title="Salvar relatório do Meu PC",
+                    defaultextension=".txt",
+                    initialfile="meu-pc-mira-certa.txt",
+                    filetypes=[("Texto", "*.txt")])
+                if caminho:
+                    Path(caminho).write_text(resumo + "\n", encoding="utf-8")
+                    estado.configure(text="Relatório salvo ✓")
+
+            botao_degrade(cab, "Salvar relatório", salvar, FUNDO).pack(
+                side="right", padx=(8, 0))
+            botao_degrade(cab, "Copiar resumo", copiar, FUNDO).pack(side="right")
+
+            abas = tk.Frame(corpo, bg=FUNDO)
+            abas.pack(fill="x", pady=(0, 12))
+            for nome_aba in ("Visão geral", "Desempenho agora", "Disco"):
+                ativa = nome_aba == aba
+                tk.Button(
+                    abas, text=nome_aba, relief="flat", cursor="hand2",
+                    bg=AZUL if ativa else CARTAO,
+                    fg="#ffffff" if ativa else TEXTO,
+                    activebackground=AZUL_CLARO, activeforeground="#ffffff",
+                    highlightbackground=BORDA, highlightthickness=1,
+                    font=(FONTE, 11, "bold" if ativa else "normal"),
+                    padx=14, pady=7,
+                    command=lambda a=nome_aba: mostrar_meu_pc(a),
+                ).pack(side="left", padx=(0, 8))
+
+            def linha(pai, rotulo, valor):
+                f = tk.Frame(pai, bg=CARTAO)
+                f.pack(fill="x", pady=2)
+                tk.Label(f, text=rotulo, bg=CARTAO, fg=MUTED,
+                         font=(FONTE, 10)).pack(side="left")
+                tk.Label(f, text=str(valor), bg=CARTAO, fg=TEXTO,
+                         font=(FONTE, 11, "bold"), wraplength=300,
+                         justify="right").pack(side="right")
+
+            def cartao_hw(pai, titulo_cartao, linhas, fracao=None, estado_barra="ok"):
+                caixa = cartao(pai)
+                tk.Label(caixa, text=titulo_cartao, bg=CARTAO, fg=DESTAQUE,
+                         font=(FONTE, 13, "bold")).pack(anchor="w", pady=(0, 8))
+                for rotulo, valor in linhas:
+                    linha(caixa, rotulo, valor)
+                if fracao is not None:
+                    mini_barra(caixa, fracao, estado_barra)
+                return caixa
+
+            if aba == "Desempenho agora":
+                agora = desempenho_agora()
+                grade = tk.Frame(corpo, bg=FUNDO)
+                grade.pack(fill="x")
+                cpu = agora.get("cpu_percentual")
+                cartao_hw(grade, "Processador agora", [
+                    ("Uso medido", f"{cpu}%" if cpu is not None else "não lido nesta leitura"),
+                    ("Núcleos lógicos", info.get("nucleos_logicos") or "—"),
+                ], fracao=(cpu or 0) / 100).grid(row=0, column=0, sticky="nsew", padx=(0, 12))
+                cartao_hw(grade, "Memória agora", [
+                    ("Total", f"{info.get('memoria_total_gb', '—')} GB"),
+                    ("Tipo", info.get("ram_tipo") or "não lido nesta leitura"),
+                ]).grid(row=0, column=1, sticky="nsew")
+                grade.columnconfigure(0, weight=1, uniform="desempenho")
+                grade.columnconfigure(1, weight=1, uniform="desempenho")
+                tk.Label(corpo, text="Medição curta e somente leitura; abra de novo para atualizar.",
+                         bg=FUNDO, fg=MUTED, font=(FONTE, 10, "italic")).pack(anchor="w", pady=(12, 0))
+                janela.update_idletasks()
+                return
+
+            if aba == "Disco":
+                livre_pct = info.get("disco_livre_percentual") or 0
+                cartao_hw(corpo, "Armazenamento", [
+                    ("Unidade principal", info.get("unidade_principal") or "—"),
+                    ("Capacidade", f"{info.get('disco_total_gb')} GB"),
+                    ("Espaço livre", f"{info.get('disco_livre_gb')} GB ({livre_pct}%)"),
+                ], fracao=1 - livre_pct / 100,
+                   estado_barra="ok" if livre_pct >= 20 else "atencao").pack(fill="x")
+                janela.update_idletasks()
+                return
+
+            sistema = cartao(corpo)
+            sistema.pack(fill="x", pady=(0, 12))
+            tk.Label(sistema, text=info.get("sistema") or "Sistema", bg=CARTAO,
+                     fg=TEXTO, font=(FONTE, 18, "bold")).pack(anchor="w")
+            tk.Label(sistema, text=info.get("sistema_detalhe") or info.get("arquitetura") or "",
+                     bg=CARTAO, fg=MUTED, font=(FONTE, 11)).pack(anchor="w", pady=(2, 0))
+
+            grade = tk.Frame(corpo, bg=FUNDO)
+            grade.pack(fill="x", pady=(0, 12))
+            ram_detalhe = " · ".join(str(p) for p in (
+                info.get("ram_tipo"),
+                f"{info['ram_pentes']} pentes" if info.get("ram_pentes") else None) if p)
+            livre_pct = info.get("disco_livre_percentual") or 0
+            cartoes = [
+                ("Processador", [("Modelo", info.get("processador") or "não identificado"),
+                                 ("Núcleos lógicos", info.get("nucleos_logicos") or "—")], None, "ok"),
+                ("Memória RAM", [("Capacidade", f"{info.get('memoria_total_gb', '—')} GB"),
+                                 ("Tipo", ram_detalhe or "não lido nesta leitura")], None, "ok"),
+                ("Placa de vídeo", [("Modelo", info.get("gpu") or "não detectada nesta leitura"),
+                                    ("Memória", f"{info['gpu_memoria_gb']} GB" if info.get("gpu_memoria_gb") else "—")], None, "ok"),
+                ("Armazenamento", [("Unidade principal", info.get("unidade_principal") or "—"),
+                                   ("Espaço livre", f"{info.get('disco_livre_gb')} GB de {info.get('disco_total_gb')} GB")],
+                 1 - livre_pct / 100, "ok" if livre_pct >= 20 else "atencao"),
+            ]
+            for indice, (titulo_c, linhas, fracao, est) in enumerate(cartoes):
+                caixa = cartao_hw(grade, titulo_c, linhas, fracao, est)
+                caixa.grid(row=indice // 2, column=indice % 2, sticky="nsew",
+                           padx=(0, 12) if indice % 2 == 0 else 0,
+                           pady=(0, 12) if indice < 2 else 0)
+            grade.columnconfigure(0, weight=1, uniform="meupc")
+            grade.columnconfigure(1, weight=1, uniform="meupc")
+
+            extras = [
+                ("Placa-mãe e BIOS", info.get("placa_mae") or "não detectada nesta leitura"),
+                ("Detalhes do sistema", info.get("sistema_detalhe") or info.get("versao") or "—"),
+                ("Relatório de diagnóstico", "sem nome, nome do PC, números de série ou senhas"),
+            ]
+            for titulo_c, valor in extras:
+                caixa = cartao(corpo)
+                caixa.pack(fill="x", pady=(0, 10))
+                linha(caixa, titulo_c, valor)
+            janela.update_idletasks()
+
         acoes = {
             "Modo Jogo": texto_modo_jogo,
             "Otimizar": texto_otimizar,
-            "Meu PC": lambda: resumo_meu_pc(),
             "Programas": texto_programas,
             "Diagnósticos": texto_diagnosticos,
             "Recuperação": texto_recuperacao,
@@ -675,6 +819,8 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
         for secao in SECOES:
             if secao == "Início":
                 comando = mostrar_inicio
+            elif secao == "Meu PC":
+                comando = mostrar_meu_pc
             else:
                 comando = lambda s=secao: mostrar_texto(s, acoes[s]())
             linha = tk.Frame(menu, bg=MENU, cursor="hand2")

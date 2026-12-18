@@ -20,6 +20,7 @@ from .analysis import (
 from .links import ASSINATURA, NOME_APP, texto_sobre
 from .network import ALVOS_PADRAO, medir_rota
 from .system_info import (
+    info_detalhada,
     info_sistema,
     listar_inicializacao,
     resumo_meu_pc,
@@ -50,7 +51,7 @@ def cmd_saude(_args) -> int:
 
 
 def cmd_meu_pc(_args) -> int:
-    print(resumo_meu_pc(info_sistema()))
+    print(resumo_meu_pc(info_detalhada()))
     return 0
 
 

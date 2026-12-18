@@ -20,8 +20,17 @@ ALVOS_PADRAO = ["1.1.1.1", "8.8.8.8"]
 _PADRAO_TEMPO = re.compile(r"(?:tempo|time)[=<]\s*([\d.,]+)\s*ms", re.IGNORECASE)
 
 
-def extrair_tempos(saida_ping: str) -> list[float]:
-    """Extrai tempos de resposta da saída do ping (PT/EN)."""
+def extrair_tempos(saida_ping: str | bytes | None) -> list[float]:
+    """Extrai tempos de resposta da saída do ping (PT/EN).
+
+    Aceita ``None`` e ``bytes`` porque, no Windows, a saída capturada
+    pode vir vazia ou numa codificação local (cp1252) — foi o
+    ``TypeError`` visto no beta ao somar stdout/stderr crus.
+    """
+    if saida_ping is None:
+        return []
+    if isinstance(saida_ping, bytes):
+        saida_ping = saida_ping.decode("utf-8", errors="replace")
     tempos = []
     for bruto in _PADRAO_TEMPO.findall(saida_ping):
         try:
@@ -38,9 +47,11 @@ def medir_ping(alvo: str, quantidade: int = 4, timeout_s: int = 20) -> Estatisti
         comando = ["ping", "-c", str(quantidade), "-W", "2", alvo]
     try:
         resultado = subprocess.run(
-            comando, capture_output=True, text=True, timeout=timeout_s,
+            comando, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=timeout_s,
         )
-        tempos = extrair_tempos(resultado.stdout + resultado.stderr)
+        tempos = extrair_tempos(
+            (resultado.stdout or "") + (resultado.stderr or ""))
     except (OSError, subprocess.TimeoutExpired):
         tempos = []
     if not tempos:

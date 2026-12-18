@@ -1,4 +1,4 @@
-# Teste beta — Mira Certa Hub v0.6 (somente leitura)
+# Teste beta — Mira Certa Hub v0.7 (somente leitura)
 
 Autorização do Marcos (17/12/2026): executar/testar versões beta no PC
 dele a critério do Price, atualizando aos poucos. Limites combinados:
@@ -129,4 +129,26 @@ Caminho planejado, nesta ordem:
   o conteúdo; ícones limpos mantidos, seção ativa em azul claro.
 - Identidade própria Mira Certa, sem copiar paleta exata, ícones,
   imagens ou layout de outro programa.
+- Continua somente leitura: nenhum ajuste é aplicado nesta versão.
+
+## Novidades da v0.7 para conferir no beta
+
+- Captura comparativa do Marcos aplicada com identidade própria:
+  Teczinho bem maior e nítido no cabeçalho (arte própria em alta
+  resolução, redução com qualidade), título deslocado para a
+  direita e azul mantido como cor de ação.
+- Meu PC em cartões ricos somente leitura: sistema, processador
+  com nome amigável, RAM com tipo/pentes quando detectável, placa
+  de vídeo, armazenamento com barra e placa-mãe/BIOS, com
+  fallbacks honestos quando algo não é detectado.
+- Abas Visão geral / Desempenho agora / Disco e botões Copiar
+  resumo / Salvar relatório, sem nome, nome do PC, números de
+  série ou senhas.
+- Correção do TypeError da medição de ping visto no console do
+  beta: saída vazia ou em bytes do Windows não derruba mais a
+  Rota do Jogo (teste de regressão incluído).
+- HUB Pro observado só pela captura enviada e tentativa de
+  leitura da janela: controles/captura continuam inacessíveis,
+  nenhum clique às cegas e nada copiado — só padrões genéricos
+  de cartões, grade e abas.
 - Continua somente leitura: nenhum ajuste é aplicado nesta versão.

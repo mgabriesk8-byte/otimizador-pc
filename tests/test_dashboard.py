@@ -148,7 +148,7 @@ class TestVisualV06(unittest.TestCase):
     def test_versao_06(self):
         from app import __version__
 
-        self.assertEqual(__version__, "0.6.0")
+        self.assertEqual(__version__, "0.7.0")
 
     def test_botao_degrade_png_transparente(self):
         import base64
@@ -158,3 +158,31 @@ class TestVisualV06(unittest.TestCase):
         png = base64.b64decode(botao_png_b64(140, 36, "#2563eb", "#38bdf8"))
         self.assertTrue(png.startswith(b"\x89PNG"))
         self.assertEqual(png[25], 6)  # RGBA
+
+
+class TestMeuPcDetalhado(unittest.TestCase):
+    def test_ram_smbios_ddr5_dois_pentes(self):
+        from app.system_info import _ram_smbios
+        def pente():
+            dados = bytearray(0x20)
+            dados[0], dados[1] = 17, 0x20
+            dados[0x0C:0x0E] = (16384).to_bytes(2, "little")
+            dados[0x12] = 0x22  # DDR5
+            return bytes(dados) + b"DIMM\x00\x00"
+        self.assertEqual(_ram_smbios(pente() + pente()),
+                         {"ram_pentes": 2, "ram_tipo": "DDR5"})
+        self.assertEqual(_ram_smbios(b""), {})
+
+    def test_resumo_detalhado_sem_dados_pessoais(self):
+        from app.system_info import resumo_meu_pc
+        texto = resumo_meu_pc({
+            "sistema": "Windows 11 Pro", "arquitetura": "AMD64",
+            "processador": "AMD Ryzen 7", "nucleos_logicos": 16,
+            "memoria_total_gb": 31.2, "ram_tipo": "DDR5", "ram_pentes": 2,
+            "gpu": "NVIDIA GeForce RTX 4070", "gpu_memoria_gb": 12.0,
+            "placa_mae": "ASUS TUF", "disco_livre_gb": 220.9,
+            "disco_total_gb": 952.8, "disco_livre_percentual": 23.2,
+        })
+        for trecho in ("DDR5", "2 pentes", "RTX 4070", "ASUS TUF",
+                       "sem nome"):
+            self.assertIn(trecho, texto)
