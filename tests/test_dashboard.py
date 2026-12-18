@@ -149,3 +149,12 @@ class TestVisualV06(unittest.TestCase):
         from app import __version__
 
         self.assertEqual(__version__, "0.6.0")
+
+    def test_botao_degrade_png_transparente(self):
+        import base64
+
+        from app.gui import botao_png_b64
+
+        png = base64.b64decode(botao_png_b64(140, 36, "#2563eb", "#38bdf8"))
+        self.assertTrue(png.startswith(b"\x89PNG"))
+        self.assertEqual(png[25], 6)  # RGBA

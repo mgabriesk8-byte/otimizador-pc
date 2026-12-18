@@ -111,6 +111,43 @@ def _png_rgb(largura: int, altura: int, linhas: list[bytes]) -> bytes:
             + bloco(b"IEND", b""))
 
 
+def _png_rgba(largura: int, altura: int, linhas: list[bytes]) -> bytes:
+    def bloco(tipo: bytes, dados: bytes) -> bytes:
+        return (struct.pack(">I", len(dados)) + tipo + dados
+                + struct.pack(">I", zlib.crc32(tipo + dados) & 0xFFFFFFFF))
+    bruto = b"".join(b"\x00" + linha for linha in linhas)
+    return (b"\x89PNG\r\n\x1a\n"
+            + bloco(b"IHDR", struct.pack(">IIBBBBB", largura, altura, 8, 6, 0, 0, 0))
+            + bloco(b"IDAT", zlib.compress(bruto, 6))
+            + bloco(b"IEND", b""))
+
+
+def botao_png_b64(largura: int, altura: int, cor_ini: str, cor_fim: str,
+                  brilho: float = 0.0) -> str:
+    """Retângulo arredondado em degradê, PNG transparente antisserrilhado."""
+    ini, fim = _hex_rgb(cor_ini), _hex_rgb(cor_fim)
+    raio = altura / 2 - 1
+    linhas: list[bytes] = []
+    for py in range(altura):
+        linha = bytearray()
+        y = py + 0.5
+        for px in range(largura):
+            x = px + 0.5
+            # distância ao retângulo arredondado (SDF)
+            qx = abs(x - largura / 2) - (largura / 2 - raio)
+            qy = abs(y - altura / 2) - (altura / 2 - raio)
+            dist = (math.hypot(max(qx, 0.0), max(qy, 0.0))
+                    + min(max(qx, qy), 0.0) - raio)
+            cobertura = max(0.0, min(1.0, 0.5 - dist))
+            t = px / max(1, largura - 1)
+            cor = [ini[i] + (fim[i] - ini[i]) * t for i in range(3)]
+            if brilho:
+                cor = [c + (255 - c) * brilho for c in cor]
+            linha += bytes((*[round(c) for c in cor], round(cobertura * 255)))
+        linhas.append(bytes(linha))
+    return base64.b64encode(_png_rgba(largura, altura, linhas)).decode()
+
+
 def _hex_rgb(cor: str) -> tuple[int, int, int]:
     return tuple(int(cor[i:i + 2], 16) for i in (1, 3, 5))  # type: ignore[return-value]
 
@@ -231,26 +268,23 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             ]
             return tela.create_polygon(pontos, smooth=True, **kwargs)
 
-        def botao_degrade(pai, texto, comando, fundo_pai):
-            """Botão de ação azul em degradê próprio, texto branco."""
-            largura = max(104, len(texto) * 8 + 30)
+        def botao_degrade(pai, texto, comando, fundo_pai,
+                          cor_ini=AZUL, cor_fim=AZUL_CLARO):
+            """Botão de ação em degradê próprio, texto branco."""
+            largura = max(104, len(texto) * 8 + 34)
             altura = 36
             tela = tk.Canvas(pai, width=largura, height=altura, bg=fundo_pai,
                              highlightthickness=0, cursor="hand2")
+            imagens = {}
 
             def desenhar(brilho=0.0):
+                if brilho not in imagens:
+                    imagens[brilho] = tk.PhotoImage(data=botao_png_b64(
+                        largura, altura, cor_ini, cor_fim, brilho))
+                    janela._botoes_degrade = getattr(
+                        janela, "_botoes_degrade", []) + [imagens[brilho]]
                 tela.delete("all")
-                for x in range(largura):
-                    t = x / max(1, largura - 1)
-                    cor = _misturar(AZUL, AZUL_CLARO, t)
-                    if brilho:
-                        cor = _misturar(cor, "#ffffff", brilho)
-                    # recorte dos cantos arredondados
-                    recorte = 0
-                    for cx in (10, largura - 10):
-                        if abs(x - cx) < 10:
-                            recorte = max(recorte, 10 - (100 - (x - cx) ** 2) ** 0.5)
-                    tela.create_line(x, recorte, x, altura - recorte, fill=cor)
+                tela.create_image(largura / 2, altura / 2, image=imagens[brilho])
                 tela.create_text(largura / 2, altura / 2, text=texto,
                                  fill="#ffffff", font=(FONTE, 10, "bold"))
 
@@ -291,12 +325,10 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                  bg=CABECALHO, fg=MUTED, font=(FONTE, 11)).pack(anchor="w")
         atalhos = tk.Frame(cabecalho, bg=CABECALHO)
         atalhos.pack(side="right", padx=18, pady=24)
-        tk.Button(atalhos, text="🌙 Tema escuro" if tema == "claro" else "☀️ Tema claro",
-                  bg=ROXO_BOTAO, fg=TEXTO_MENU, relief="flat",
-                  activebackground="#5b3aa8", activeforeground=TEXTO_MENU,
-                  font=(FONTE, 10, "bold"), padx=12, pady=7,
-                  command=lambda: montar("escuro" if tema == "claro" else "claro"),
-                  ).pack(side="left", padx=(8, 0))
+        botao_degrade(atalhos,
+                      "🌙 Tema escuro" if tema == "claro" else "☀️ Tema claro",
+                      lambda: montar("escuro" if tema == "claro" else "claro"),
+                      CABECALHO, "#4a2b8f", "#7c3aed").pack(side="left", padx=(8, 0))
         for rotulo, chave in [("Página de ofertas", "pagina"),
                               ("Instagram", "instagram"),
                               ("Grupo de ofertas", "grupo_ofertas")]:
