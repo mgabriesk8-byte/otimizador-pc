@@ -1,0 +1,60 @@
+name: Release Windows
+
+# Gera o MiraCertaHub.exe numa máquina Windows do GitHub Actions.
+# Dispara em tag v* (ex.: v0.9.0) ou manualmente. Sem segredo nenhum:
+# assinatura digital entra depois, com certificado próprio guardado
+# fora do repositório (ver docs/release-e-atualizacao.md).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Testes
+        run: python -m unittest discover -s tests
+      - name: Instalar ferramentas de build (PyPI oficial)
+        run: python -m pip install "pyinstaller>=6,<7" "pillow>=10,<12"
+      - name: Gerar ícone do Teczinho
+        run: python scripts/gerar_icone.py
+      - name: Empacotar executável (modo janela)
+        run: >
+          python -m PyInstaller --noconfirm --clean --onefile --windowed
+          --name MiraCertaHub --icon assets/teczinho.ico launcher.py
+      - name: Hash e manifesto de atualização
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash dist/MiraCertaHub.exe -Algorithm SHA256).Hash.ToLower()
+          $versao = (python -c "from app import __version__; print(__version__)")
+          $manifesto = [ordered]@{
+            version = $versao
+            download_url = "https://github.com/${{ github.repository }}/releases/download/v$versao/MiraCertaHub.exe"
+            sha256 = $hash
+            notes = "Mira Certa Hub $versao"
+            published_at = (Get-Date -Format "yyyy-MM-dd")
+          }
+          $manifesto | ConvertTo-Json | Set-Content dist/update-manifest.json -Encoding utf8
+          Write-Host "SHA-256: $hash"
+      - name: Publicar artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: MiraCertaHub-windows
+          path: |
+            dist/MiraCertaHub.exe
+            dist/update-manifest.json
+      - name: Anexar na release da tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/MiraCertaHub.exe
+            dist/update-manifest.json
