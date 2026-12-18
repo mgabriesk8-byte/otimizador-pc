@@ -1,4 +1,4 @@
-# Teste beta — Mira Certa Hub v0.7 (somente leitura)
+# Teste beta — Mira Certa Hub v0.9 (somente leitura)
 
 Autorização do Marcos (17/12/2026): executar/testar versões beta no PC
 dele a critério do Price, atualizando aos poucos. Limites combinados:
@@ -165,4 +165,25 @@ Caminho planejado, nesta ordem:
   com pontas arredondadas, azul/roxo Mira Certa nos dois temas.
 - Funções/organização o mais próximo possível em padrões genéricos,
   sem copiar visual, ícones, textos ou assets de outro programa.
+- Continua somente leitura: nenhum ajuste é aplicado nesta versão.
+
+
+## Novidades da v0.9 para conferir no beta
+
+- Base do executável Windows: `launcher.py` + PyInstaller em modo
+  janela (`MiraCertaHub.exe`), ícone próprio do Teczinho gerado no
+  build, script reproduzível `scripts/build-windows.ps1` e workflow
+  `.github/workflows/release-windows.yml` que gera `.exe` +
+  manifesto em tag `v*` ou manualmente.
+- Botão **Verificar atualização** no rodapé do menu e comando
+  `python -m app atualizar`: lê manifesto público (versão, URL
+  HTTPS e SHA-256), mostra a novidade e só baixa/abre após
+  confirmação, com hash conferido. Sem canal publicado, avisa com
+  honestidade. Nada de atualização silenciosa nem token no app:
+  repositório privado exige autenticação, o canal final é release
+  pública ou servidor próprio da Mira Certa.
+- Executável novo sem assinatura pode gerar alerta do
+  SmartScreen/antivírus: não desativar proteção nem criar exceção.
+  Assinatura digital é o próximo passo de confiança, com
+  certificado fora do repositório.
 - Continua somente leitura: nenhum ajuste é aplicado nesta versão.

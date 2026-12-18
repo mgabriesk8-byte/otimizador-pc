@@ -1,4 +1,4 @@
-"""Interface gráfica Tkinter do Mira Certa Hub v0.8.
+"""Interface gráfica Tkinter do Mira Certa Hub v0.9.
 
 Visual original da Mira Certa Tech, no espírito da página: cabeçalho
 branco com o Teczinho nítido e sem arco em volta, fundo claro,
@@ -14,6 +14,7 @@ import base64
 import math
 import re
 import struct
+import threading
 import webbrowser
 import zlib
 from pathlib import Path
@@ -35,6 +36,12 @@ from .dashboard import cor_estado, montar_dashboard
 from .icons import icone_png_b64
 from .links import ASSINATURA, LINKS, MASCOTE, NOME_APP, texto_sobre
 from .network import medir_rota
+from .updater import (
+    ErroAtualizacao,
+    abrir_instalador,
+    baixar_atualizacao,
+    verificar_atualizacao,
+)
 from .system_info import (
     desempenho_agora,
     info_detalhada,
@@ -846,10 +853,70 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                 widget.bind("<Leave>", lambda _e, i=item: (
                     i.__setitem__("hover", False), pintar_menu()))
 
+        def verificar_update() -> None:
+            """Botão de atualização: lê o manifesto, mostra a novidade
+            e só baixa/abre após confirmação, com SHA-256 conferido."""
+            from tkinter import messagebox
+
+            def trabalho() -> None:
+                try:
+                    resultado = verificar_atualizacao()
+                except ErroAtualizacao as exc:
+                    janela.after(0, lambda: messagebox.showwarning(
+                        "Atualização", str(exc), parent=janela))
+                    return
+                if resultado.estado != "disponivel" or resultado.manifesto is None:
+                    janela.after(0, lambda: messagebox.showinfo(
+                        "Atualização", resultado.mensagem, parent=janela))
+                    return
+                manifesto = resultado.manifesto
+                texto = resultado.mensagem
+                if manifesto.notas:
+                    texto += f"\n\n{manifesto.notas}"
+                texto += "\n\nBaixar agora? O arquivo só abre depois de conferir a assinatura SHA-256."
+
+                def confirmar_download() -> None:
+                    if not messagebox.askyesno("Atualização disponível", texto,
+                                               parent=janela):
+                        return
+
+                    def baixar() -> None:
+                        try:
+                            caminho = baixar_atualizacao(manifesto)
+                        except ErroAtualizacao as exc:
+                            janela.after(0, lambda: messagebox.showerror(
+                                "Atualização", str(exc), parent=janela))
+                            return
+
+                        def confirmar_abrir() -> None:
+                            if messagebox.askyesno(
+                                    "Download conferido",
+                                    "Arquivo baixado e SHA-256 conferido.\n"
+                                    "Abrir o atualizador agora?",
+                                    parent=janela):
+                                try:
+                                    abrir_instalador(caminho)
+                                except ErroAtualizacao as exc:
+                                    messagebox.showinfo(
+                                        "Atualização", str(exc), parent=janela)
+
+                        janela.after(0, confirmar_abrir)
+
+                    threading.Thread(target=baixar, daemon=True).start()
+
+                janela.after(0, confirmar_download)
+
+            threading.Thread(target=trabalho, daemon=True).start()
+
         rodape = tk.Frame(menu, bg=MENU)
         rodape.pack(side="bottom", fill="x", padx=14, pady=16)
         tk.Label(rodape, text=f"Mira Certa Tech · v{__version__}", bg=MENU, fg="#c9b8f5",
                  font=(FONTE, 10, "bold")).pack(anchor="w", pady=(0, 6))
+        tk.Button(rodape, text="⟳ Verificar atualização", anchor="w", bg=AZUL,
+                  fg="#ffffff", activebackground="#1d4ed8",
+                  activeforeground="#ffffff", relief="flat",
+                  font=(FONTE, 10, "bold"), padx=10, pady=6,
+                  command=verificar_update).pack(fill="x", pady=(0, 6))
         for rotulo, chave in [("Página de ofertas", "pagina"),
                               ("Instagram", "instagram"),
                               ("Grupo de ofertas", "grupo_ofertas")]:

@@ -24,7 +24,7 @@ Plano completo em [docs/plano-mira-certa-hub.md](docs/plano-mira-certa-hub.md) e
 
 Detalhes em [docs/roteiro-mvp.md](docs/roteiro-mvp.md).
 
-## Como rodar o Mira Certa Hub (v0.8, somente leitura)
+## Como rodar o Mira Certa Hub (v0.9, somente leitura)
 
 Requer Python 3.10+ e nenhuma dependência externa. Na pasta do projeto:
 
@@ -40,6 +40,7 @@ python -m app diagnosticos   # Rota do Jogo + benchmark leve com histórico
 python -m app recuperacao    # Central Desfazer e ponto de restauração planejado
 python -m app desfazer       # Central Desfazer
 python -m app sobre          # Mira Certa Tech e links oficiais
+python -m app atualizar      # verificar atualização (manifesto público)
 python -m app gui            # dashboard, tema claro/escuro no cabeçalho
 python -m unittest discover -s tests   # testes automatizados
 ```
@@ -58,7 +59,14 @@ O script **não altera nenhuma configuração** — só lê informações da má
 
 ## Status
 
-**v0.8 funcional (somente leitura)**: Teczinho sem arco em volta,
+**v0.9 funcional (somente leitura)**: base do executável Windows
+(PyInstaller em modo janela, ícone do Teczinho, script
+`scripts/build-windows.ps1` e workflow de release no GitHub
+Actions) e botão **Verificar atualização** com manifesto público,
+confirmação do usuário e SHA-256 conferido antes de abrir o
+atualizador — canal ainda não publicado, sem token no app; ver
+[docs/release-e-atualizacao.md](docs/release-e-atualizacao.md).
+Base da v0.8: Teczinho sem arco em volta,
 gerado da arte própria 1600×1600 da página Mira Certa e exibido
 nítido em 124×124 no tamanho exato (sem a redução borrada do
 Tkinter), cartões/selos/barras com acabamento mais respirável.

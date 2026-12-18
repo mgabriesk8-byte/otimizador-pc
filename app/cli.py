@@ -18,6 +18,7 @@ from .analysis import (
     total_limpeza,
 )
 from .links import ASSINATURA, NOME_APP, texto_sobre
+from .updater import ErroAtualizacao, baixar_atualizacao, verificar_atualizacao
 from .network import ALVOS_PADRAO, medir_rota
 from .system_info import (
     info_detalhada,
@@ -147,6 +148,27 @@ def cmd_sobre(_args) -> int:
     return 0
 
 
+def cmd_atualizar(args) -> int:
+    """Verifica o manifesto; baixar exige --baixar explícito."""
+    try:
+        resultado = verificar_atualizacao(args.manifesto)
+    except ErroAtualizacao as exc:
+        print(str(exc))
+        return 1
+    print(resultado.mensagem)
+    if resultado.manifesto and resultado.manifesto.notas:
+        print(resultado.manifesto.notas)
+    if resultado.estado == "disponivel" and args.baixar and resultado.manifesto:
+        try:
+            caminho = baixar_atualizacao(resultado.manifesto)
+        except ErroAtualizacao as exc:
+            print(str(exc))
+            return 1
+        print(f"Download conferido por SHA-256 e salvo em: {caminho}")
+        print("Abra o atualizador manualmente quando quiser; nada foi executado.")
+    return 0
+
+
 def cmd_gui(args) -> int:
     from .gui import abrir_gui
 
@@ -176,6 +198,11 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("recuperacao", help="Recuperação e Central Desfazer")
     sub.add_parser("desfazer", help="Central Desfazer")
     sub.add_parser("sobre", help="Sobre a Mira Certa Tech")
+    atualizar = sub.add_parser("atualizar", help="Verificar atualização (manifesto público)")
+    atualizar.add_argument("--manifesto", default=None,
+                           help="URL HTTPS do manifesto de atualização")
+    atualizar.add_argument("--baixar", action="store_true",
+                           help="Baixar e conferir o SHA-256 (não executa)")
     gui = sub.add_parser("gui", help="Abrir interface gráfica (Tkinter)")
     gui.add_argument("--tema", choices=["claro", "escuro"], default="claro",
                      help="Tema inicial da interface")
@@ -193,6 +220,7 @@ def main(argv: list[str] | None = None) -> int:
         "recuperacao": cmd_recuperacao,
         "desfazer": cmd_desfazer,
         "sobre": cmd_sobre,
+        "atualizar": cmd_atualizar,
         "gui": cmd_gui,
     }
     funcao = comandos.get(args.comando or "saude", cmd_saude)

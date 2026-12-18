@@ -20,3 +20,10 @@ credentials*
 # Python
 __pycache__/
 *.pyc
+
+# Build do executável
+.venv-build/
+build/
+dist/
+assets/*.ico
+*.spec

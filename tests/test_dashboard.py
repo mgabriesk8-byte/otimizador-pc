@@ -148,7 +148,7 @@ class TestVisualV06(unittest.TestCase):
     def test_versao_06(self):
         from app import __version__
 
-        self.assertEqual(__version__, "0.8.0")
+        self.assertEqual(__version__, "0.9.0")
 
     def test_botao_degrade_png_transparente(self):
         import base64
