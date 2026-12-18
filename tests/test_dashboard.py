@@ -69,7 +69,7 @@ class TestDashboard(unittest.TestCase):
         self.assertEqual(dados.atencao, [])
 
     def test_cor_estado_conhecidos_e_padrao(self):
-        self.assertEqual(cor_estado("ok"), "#38d977")
+        self.assertEqual(cor_estado("ok"), "#2f7df6")
         self.assertEqual(cor_estado("problema"), "#ff5a6e")
         self.assertEqual(cor_estado("qualquer"), "#b8a9d9")
 
@@ -84,7 +84,7 @@ class TestVisualV04(unittest.TestCase):
 
         from app.gui import medidor_png_b64
 
-        png = base64.b64decode(medidor_png_b64(96, "#38d977"))
+        png = base64.b64decode(medidor_png_b64(96, "#2563eb", "#38bdf8"))
         self.assertTrue(png.startswith(b"\x89PNG"))
         self.assertGreater(len(png), 1000)
 
@@ -113,7 +113,7 @@ class TestIconesV05(unittest.TestCase):
 
         self.assertEqual(tuple(SECOES), SECOES_COM_ICONE)
         for secao in SECOES:
-            for cor in ("#c9b8f5", "#ffd21f"):
+            for cor in ("#c9b8f5", "#7dd3fc"):
                 png = base64.b64decode(icone_png_b64(secao, cor))
                 self.assertTrue(png.startswith(b"\x89PNG"), secao)
                 # IHDR: largura/altura 44 e tipo de cor 6 (RGBA, com alfa)
@@ -125,3 +125,27 @@ class TestIconesV05(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             icone_png_b64("Inexistente", "#ffd21f")
+
+
+class TestVisualV06(unittest.TestCase):
+    def test_azul_e_cor_de_acao_e_ok(self):
+        from app.gui import AZUL, AZUL_ATIVO, AZUL_CLARO
+
+        self.assertEqual(cor_estado("ok"), "#2f7df6")
+        self.assertEqual(cor_estado("Seguro"), "#2f7df6")
+        # amarelo não é mais cor de botão/ativo, só selo de atenção
+        self.assertNotEqual(AZUL_ATIVO, "#ffd21f")
+        self.assertTrue(AZUL.startswith("#25"))
+        self.assertTrue(AZUL_CLARO.startswith("#38"))
+
+    def test_medidor_degrade_difere_do_solido(self):
+        from app.gui import medidor_png_b64
+
+        degrade = medidor_png_b64(96, "#2563eb", "#38bdf8")
+        solido = medidor_png_b64(96, "#2563eb")
+        self.assertNotEqual(degrade, solido)
+
+    def test_versao_06(self):
+        from app import __version__
+
+        self.assertEqual(__version__, "0.6.0")

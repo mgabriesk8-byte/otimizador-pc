@@ -1,9 +1,10 @@
-"""Interface gráfica Tkinter do Mira Certa Hub v0.5.
+"""Interface gráfica Tkinter do Mira Certa Hub v0.6.
 
 Visual original da Mira Certa Tech, no espírito da página: cabeçalho
-branco com o Teczinho, fundo claro, cartões brancos e roxo/amarelo.
-Medidor de saúde renderizado em alta resolução e reduzido, sem
-serrilhamento. Somente leitura/análise: nenhum botão aplica ajuste,
+branco com o Teczinho cercado por arco decorativo, fundo claro,
+cartões brancos, roxo Mira Certa e azul de ação em degradê próprio
+(amarelo só como destaque pontual). Medidor de saúde em azul degradê
+renderizado com cobertura antisserrilhada. Somente leitura/análise: nenhum botão aplica ajuste,
 apaga arquivo ou instala programa.
 """
 
@@ -41,7 +42,10 @@ from .system_info import (
     verificacoes_saude,
 )
 
-AMARELO = "#ffd21f"
+AMARELO = "#ffd21f"  # destaque pontual (selo), não mais cor de botão
+AZUL = "#2563eb"          # cor de ação principal
+AZUL_CLARO = "#38bdf8"    # fim do degradê azul próprio
+AZUL_ATIVO = "#7dd3fc"    # ícone/texto ativo no menu roxo
 
 # Temas alternáveis, identidade própria Mira Certa: claro no espírito
 # da página (topo branco, fundo claro, cartões brancos) e escuro
@@ -60,8 +64,8 @@ TEMAS = {
         "FUNDO": "#17121f", "MENU": "#201631", "CARTAO": "#241a33",
         "BORDA": "#3a2c55", "TEXTO": "#f5f1ff", "TEXTO_MENU": "#f5f1ff",
         "MUTED": "#b8a9d9", "ROXO_BOTAO": "#3a2760", "TRILHA": "#3a2c55",
-        "CABECALHO": "#201631", "CAB_TEXTO": "#ffd21f",
-        "DESTAQUE": "#ffd21f", "MENU_ATIVO": "#33204f",
+        "CABECALHO": "#201631", "CAB_TEXTO": "#ffffff",
+        "DESTAQUE": "#7dd3fc", "MENU_ATIVO": "#33204f",
         "MENU_HOVER": "#2a1b42", "ICONE_MENU": "#b8a9d9",
     },
 }
@@ -111,7 +115,8 @@ def _hex_rgb(cor: str) -> tuple[int, int, int]:
     return tuple(int(cor[i:i + 2], 16) for i in (1, 3, 5))  # type: ignore[return-value]
 
 
-def medidor_png_b64(nota: int, cor_progresso: str) -> str:
+def medidor_png_b64(nota: int, cor_progresso: str,
+                    cor_progresso_fim: str | None = None) -> str:
     """Medidor circular suave com cobertura antisserrilhada.
 
     A cobertura de cada pixel é calculada pela distância ao arco
@@ -122,7 +127,8 @@ def medidor_png_b64(nota: int, cor_progresso: str) -> str:
     cx, cy, raio, espessura = 220.0, 200.0, 150.0, 30.0
     fundo = _hex_rgb(CARTAO)
     trilha = _hex_rgb(TRILHA)
-    progresso = _hex_rgb(cor_progresso)
+    progresso_ini = _hex_rgb(cor_progresso)
+    progresso_fim = _hex_rgb(cor_progresso_fim or cor_progresso)
     fracao = max(0.0, min(1.0, nota / 100.0))
     angulo_inicio = 135.0           # canto inferior esquerdo
     angulo_fim = 135.0 + 270.0 * fracao
@@ -166,6 +172,15 @@ def medidor_png_b64(nota: int, cor_progresso: str) -> str:
             if fracao > 0:
                 cp = cobertura(x, y, angulo_fim, fim_progresso)
                 if cp > 0:
+                    # degradê ao longo do arco: início -> fim da nota
+                    angulo_px = math.degrees(math.atan2(y - cy, x - cx))
+                    if angulo_px < angulo_inicio:
+                        angulo_px += 360.0
+                    t = max(0.0, min(1.0, (angulo_px - angulo_inicio)
+                                     / max(1.0, angulo_fim - angulo_inicio)))
+                    progresso = tuple(
+                        progresso_ini[i] + (progresso_fim[i] - progresso_ini[i]) * t
+                        for i in range(3))
                     cor = tuple(cor[i] + (progresso[i] - cor[i]) * cp
                                 for i in range(3))
             linha += bytes(round(c) for c in cor)
@@ -203,19 +218,71 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
         for filho in janela.winfo_children():
             filho.destroy()
 
+        def _misturar(cor_a: str, cor_b: str, t: float) -> str:
+            a, b = _hex_rgb(cor_a), _hex_rgb(cor_b)
+            return "#%02x%02x%02x" % tuple(
+                round(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+        def _retangulo_arredondado(tela, x0, y0, x1, y1, raio, **kwargs):
+            pontos = [
+                x0 + raio, y0, x1 - raio, y0, x1, y0, x1, y0 + raio,
+                x1, y1 - raio, x1, y1, x1 - raio, y1, x0 + raio, y1,
+                x0, y1, x0, y1 - raio, x0, y0 + raio, x0, y0,
+            ]
+            return tela.create_polygon(pontos, smooth=True, **kwargs)
+
+        def botao_degrade(pai, texto, comando, fundo_pai):
+            """Botão de ação azul em degradê próprio, texto branco."""
+            largura = max(104, len(texto) * 8 + 30)
+            altura = 36
+            tela = tk.Canvas(pai, width=largura, height=altura, bg=fundo_pai,
+                             highlightthickness=0, cursor="hand2")
+
+            def desenhar(brilho=0.0):
+                tela.delete("all")
+                for x in range(largura):
+                    t = x / max(1, largura - 1)
+                    cor = _misturar(AZUL, AZUL_CLARO, t)
+                    if brilho:
+                        cor = _misturar(cor, "#ffffff", brilho)
+                    # recorte dos cantos arredondados
+                    recorte = 0
+                    for cx in (10, largura - 10):
+                        if abs(x - cx) < 10:
+                            recorte = max(recorte, 10 - (100 - (x - cx) ** 2) ** 0.5)
+                    tela.create_line(x, recorte, x, altura - recorte, fill=cor)
+                tela.create_text(largura / 2, altura / 2, text=texto,
+                                 fill="#ffffff", font=(FONTE, 10, "bold"))
+
+            desenhar()
+            tela.bind("<Button-1>", lambda _e: comando())
+            tela.bind("<Enter>", lambda _e: desenhar(0.14))
+            tela.bind("<Leave>", lambda _e: desenhar())
+            return tela
+
         # --- cabeçalho branco com o Teczinho ----------------------------------
         cabecalho = tk.Frame(janela, bg=CABECALHO, height=108,
                              highlightbackground=BORDA, highlightthickness=1)
         cabecalho.pack(side="top", fill="x")
         cabecalho.pack_propagate(False)
+        arco_mascote = tk.Canvas(cabecalho, width=96, height=96, bg=CABECALHO,
+                                 highlightthickness=0)
+        arco_mascote.pack(side="left", padx=(14, 10), pady=6)
+        # arco decorativo próprio em degradê azul -> roxo, com abertura
+        # embaixo, sem cobrir o personagem
+        for passo in range(56):
+            inicio = 305 - passo * (250 / 56)
+            cor_arco = _misturar(AZUL_CLARO, "#7c3aed", passo / 55)
+            arco_mascote.create_arc(
+                7, 7, 89, 89, start=inicio, extent=-(250 / 56) - 1.5,
+                style="arc", outline=cor_arco, width=5)
         try:
-            mascote_img = tk.PhotoImage(data=TECZINHO_PNG_B64).subsample(2, 2)
+            mascote_img = tk.PhotoImage(data=TECZINHO_PNG_B64).subsample(3, 3)
             janela._mascote_img = mascote_img  # segura a referência
-            tk.Label(cabecalho, image=mascote_img, bg=CABECALHO).pack(
-                side="left", padx=(18, 12), pady=12)
+            arco_mascote.create_image(48, 48, image=mascote_img)
         except Exception:
-            tk.Label(cabecalho, text="💀", bg=CABECALHO, fg=CAB_TEXTO,
-                     font=(FONTE, 30)).pack(side="left", padx=(18, 12))
+            arco_mascote.create_text(48, 48, text="💀", fill=CAB_TEXTO,
+                                     font=(FONTE, 28))
         titulos = tk.Frame(cabecalho, bg=CABECALHO)
         titulos.pack(side="left", pady=14)
         tk.Label(titulos, text=NOME_APP, bg=CABECALHO, fg=CAB_TEXTO,
@@ -233,19 +300,35 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
         for rotulo, chave in [("Página de ofertas", "pagina"),
                               ("Instagram", "instagram"),
                               ("Grupo de ofertas", "grupo_ofertas")]:
-            tk.Button(atalhos, text=rotulo, bg=AMARELO, fg=MENU, relief="flat",
-                      activebackground="#ffe14d", font=(FONTE, 10, "bold"),
-                      padx=12, pady=7,
-                      command=lambda c=chave: webbrowser.open(LINKS[c]),
-                      ).pack(side="left", padx=(8, 0))
+            botao_degrade(atalhos, rotulo,
+                          lambda c=chave: webbrowser.open(LINKS[c]),
+                          CABECALHO).pack(side="left", padx=(8, 0))
 
         principal = tk.Frame(janela, bg=FUNDO)
         principal.pack(side="top", fill="both", expand=True)
 
-        # --- menu lateral -----------------------------------------------------
-        menu = tk.Frame(principal, bg=MENU, width=216)
-        menu.pack(side="left", fill="y")
-        menu.pack_propagate(False)
+        # --- menu lateral com quina arredondada ------------------------------
+        # Canvas de fundo claro com forma roxa de cantos direitos
+        # arredondados (padrão genérico de dashboard); o conteúdo vive
+        # num quadro interno mais estreito para a curva aparecer.
+        menu_tela = tk.Canvas(principal, bg=FUNDO, width=228,
+                              highlightthickness=0)
+        menu_tela.pack(side="left", fill="y", pady=10)
+        menu_tela.pack_propagate(False)
+        menu = tk.Frame(menu_tela, bg=MENU, width=204)
+        janela_menu = menu_tela.create_window((0, 0), window=menu,
+                                              anchor="nw", width=204)
+
+        def desenhar_fundo_menu(_evento=None):
+            altura_menu = max(menu_tela.winfo_height(), 10)
+            menu_tela.delete("fundo_menu")
+            _retangulo_arredondado(menu_tela, -28, 0, 218, altura_menu, 24,
+                                   fill=MENU, outline=BORDA,
+                                   tags="fundo_menu")
+            menu_tela.tag_lower("fundo_menu")
+            menu_tela.itemconfigure(janela_menu, height=altura_menu)
+
+        menu_tela.bind("<Configure>", desenhar_fundo_menu)
 
         tk.Label(menu, text="MENU", bg=MENU, fg="#c9b8f5",
                  font=(FONTE, 10, "bold")).pack(anchor="w", padx=16, pady=(18, 8))
@@ -295,10 +378,10 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                 fundo = MENU_ATIVO if ativo else (
                     MENU_HOVER if item["hover"] else MENU)
                 item["linha"].configure(bg=fundo)
-                item["indicador"].configure(bg=AMARELO if ativo else fundo)
+                item["indicador"].configure(bg=AZUL_ATIVO if ativo else fundo)
                 item["icone"].configure(bg=fundo, image=item["img_ativo" if ativo else "img"])
                 item["texto"].configure(
-                    bg=fundo, fg=AMARELO if ativo else TEXTO_MENU,
+                    bg=fundo, fg=AZUL_ATIVO if ativo else TEXTO_MENU,
                     font=(FONTE, 12, "bold" if ativo else "normal"))
 
         def marcar_menu(secao: str) -> None:
@@ -314,7 +397,7 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
         def selo(pai, texto: str) -> None:
             cor = cor_estado(texto)
             tk.Label(pai, text=f" {texto} ", bg=cor,
-                     fg=MENU if cor == AMARELO else "#ffffff",
+                     fg=MENU if cor in (AMARELO, "#e8a812") else "#ffffff",
                      font=(FONTE, 9, "bold"), padx=6, pady=2).pack(side="left")
 
         def mini_barra(pai, fracao: float, estado: str) -> None:
@@ -352,16 +435,19 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             medidor = tk.Canvas(caixa_nota, width=220, height=200, bg=CARTAO,
                                 highlightthickness=0)
             medidor.pack()
-            cor_nota = cor_estado("ok" if dados.nota >= 75 else
-                                  "atencao" if dados.nota >= 50 else "problema")
+            cor_ini, cor_fim = (
+                (AZUL, AZUL_CLARO) if dados.nota >= 75 else
+                ("#e8a812", "#f59e0b") if dados.nota >= 50 else
+                ("#e11d48", "#ff5a6e"))
             imagem_medidor = tk.PhotoImage(
-                data=medidor_png_b64(dados.nota, cor_nota)).subsample(2, 2)
+                data=medidor_png_b64(dados.nota, cor_ini, cor_fim)).subsample(2, 2)
             janela._medidor_img = imagem_medidor  # segura a referência
             medidor.create_image(110, 100, image=imagem_medidor)
             medidor.create_text(110, 96, text=str(dados.nota), fill=DESTAQUE,
                                 font=(FONTE, 44, "bold"))
             medidor.create_text(110, 132, text="/100", fill=MUTED, font=(FONTE, 12))
-            tk.Label(caixa_nota, text=dados.rotulo, bg=CARTAO, fg="#1d9e57",
+            tk.Label(caixa_nota, text=dados.rotulo, bg=CARTAO,
+                     fg=AZUL if tema == "claro" else AZUL_CLARO,
                      font=(FONTE, 13, "bold")).pack(pady=(0, 4))
 
             coluna = tk.Frame(topo, bg=FUNDO)
@@ -399,11 +485,9 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             for rotulo, chave in [("Página de ofertas", "pagina"),
                                   ("Instagram", "instagram"),
                                   ("Grupo de ofertas", "grupo_ofertas")]:
-                tk.Button(botoes, text=rotulo, bg=AMARELO, fg=MENU, relief="flat",
-                          activebackground="#ffe14d",
-                          font=(FONTE, 10, "bold"), padx=12, pady=6,
-                          command=lambda c=chave: webbrowser.open(LINKS[c]),
-                          ).pack(side="left", padx=(0, 8))
+                botao_degrade(botoes, rotulo,
+                              lambda c=chave: webbrowser.open(LINKS[c]),
+                              CARTAO).pack(side="left", padx=(0, 8))
 
             # Cartões de hardware com mini barras
             grade = tk.Frame(corpo, bg=FUNDO)
@@ -554,7 +638,7 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
         }
 
         # Ícones limpos, sem quadradinho atrás: glifo próprio em PNG
-        # transparente, roxo claro no repouso e amarelo no ativo.
+        # transparente, roxo claro no repouso e azul claro no ativo.
         janela._icones_menu = []
         for secao in SECOES:
             if secao == "Início":
@@ -566,7 +650,7 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             indicador = tk.Frame(linha, bg=MENU, width=3)
             indicador.pack(side="left", fill="y")
             img = tk.PhotoImage(data=icone_png_b64(secao, ICONE_MENU)).subsample(2, 2)
-            img_ativo = tk.PhotoImage(data=icone_png_b64(secao, AMARELO)).subsample(2, 2)
+            img_ativo = tk.PhotoImage(data=icone_png_b64(secao, AZUL_ATIVO)).subsample(2, 2)
             janela._icones_menu += [img, img_ativo]
             icone = tk.Label(linha, image=img, bg=MENU)
             icone.pack(side="left", padx=(12, 10), pady=7)

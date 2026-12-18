@@ -113,15 +113,18 @@ def montar_dashboard(info: dict, verificacoes: list[Verificacao],
 
 
 def cor_estado(estado: str) -> str:
+    # v0.6: azul é a cor de ação/estado bom (feedback do Marcos: o
+    # verde destacava demais e o amarelão cansava). Amarelo fica só
+    # como selo pontual de atenção, em tom mais fechado e legível.
     return {
-        "ok": "#38d977",
-        "atencao": "#ffd21f",
+        "ok": "#2f7df6",
+        "atencao": "#e8a812",
         "problema": "#ff5a6e",
         "desconhecido": "#b8a9d9",
-        "Seguro": "#38d977",
-        "Moderado": "#ffd21f",
+        "Seguro": "#2f7df6",
+        "Moderado": "#e8a812",
         "Avançado": "#ff5a6e",
-        "Manter": "#38d977",
-        "Opcional": "#ffd21f",
+        "Manter": "#2f7df6",
+        "Opcional": "#e8a812",
         "Revisar": "#ff9f43",
     }.get(estado, "#b8a9d9")

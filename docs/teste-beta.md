@@ -1,4 +1,4 @@
-# Teste beta — Mira Certa Hub v0.5 (somente leitura)
+# Teste beta — Mira Certa Hub v0.6 (somente leitura)
 
 Autorização do Marcos (17/12/2026): executar/testar versões beta no PC
 dele a critério do Price, atualizando aos poucos. Limites combinados:
@@ -111,4 +111,22 @@ Caminho planejado, nesta ordem:
 - Sem copiar ícones, imagens ou layout de outro programa: só o
   padrão genérico de ícone limpo ao lado do nome da seção, nas
   cores Mira Certa.
+- Continua somente leitura: nenhum ajuste é aplicado nesta versão.
+
+
+## Novidades da v0.6 para conferir no beta
+
+- Feedback de cores do Marcos aplicado: o amarelão saiu dos botões
+  do topo e do cartão do Teczinho — agora são azuis em degradê
+  próprio com texto branco. Amarelo ficou só como selo pontual de
+  atenção, em tom mais fechado.
+- Medidor da nota sem o verde escuro/destacado: arco em azul
+  degradê suave, sem serrilhamento, e rótulo "Máquina afiada" em
+  azul legível nos dois temas.
+- Arco circular decorativo em degradê azul/roxo em volta do
+  mascote Teczinho no cabeçalho, sem cobrir o personagem.
+- Menu lateral com quina/canto arredondado e transição suave para
+  o conteúdo; ícones limpos mantidos, seção ativa em azul claro.
+- Identidade própria Mira Certa, sem copiar paleta exata, ícones,
+  imagens ou layout de outro programa.
 - Continua somente leitura: nenhum ajuste é aplicado nesta versão.
