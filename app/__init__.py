@@ -4,5 +4,5 @@ Primeira versão funcional: somente leitura. Analisar -> mostrar ->
 confirmar -> aplicar é a regra do produto; nesta etapa nada é aplicado.
 """
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 __all__ = ["__version__"]

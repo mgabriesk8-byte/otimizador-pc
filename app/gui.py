@@ -1,7 +1,7 @@
-"""Interface gráfica Tkinter do Mira Certa Hub v0.7.
+"""Interface gráfica Tkinter do Mira Certa Hub v0.8.
 
 Visual original da Mira Certa Tech, no espírito da página: cabeçalho
-branco com o Teczinho cercado por arco decorativo, fundo claro,
+branco com o Teczinho nítido e sem arco em volta, fundo claro,
 cartões brancos, roxo Mira Certa e azul de ação em degradê próprio
 (amarelo só como destaque pontual). Medidor de saúde em azul degradê
 renderizado com cobertura antisserrilhada. Somente leitura/análise: nenhum botão aplica ajuste,
@@ -30,7 +30,7 @@ from .analysis import (
     total_limpeza,
 )
 from .core import CentralDesfazer, melhor_alvo
-from .assets import TECZINHO_PNG_B64
+from .assets import TECZINHO_PNG_B64, TECZINHO_TAMANHO
 from .dashboard import cor_estado, montar_dashboard
 from .icons import icone_png_b64
 from .links import ASSINATURA, LINKS, MASCOTE, NOME_APP, texto_sobre
@@ -297,36 +297,32 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             return tela
 
         # --- cabeçalho branco com o Teczinho ----------------------------------
-        cabecalho = tk.Frame(janela, bg=CABECALHO, height=126,
+        cabecalho = tk.Frame(janela, bg=CABECALHO, height=140,
                              highlightbackground=BORDA, highlightthickness=1)
         cabecalho.pack(side="top", fill="x")
         cabecalho.pack_propagate(False)
-        arco_mascote = tk.Canvas(cabecalho, width=116, height=116, bg=CABECALHO,
-                                 highlightthickness=0)
-        arco_mascote.pack(side="left", padx=(16, 14), pady=5)
-        # arco decorativo próprio em degradê azul -> roxo, com abertura
-        # embaixo, sem cobrir o personagem
-        for passo in range(56):
-            inicio = 305 - passo * (250 / 56)
-            cor_arco = _misturar(AZUL_CLARO, "#7c3aed", passo / 55)
-            arco_mascote.create_arc(
-                6, 6, 110, 110, start=inicio, extent=-(250 / 56) - 1.5,
-                style="arc", outline=cor_arco, width=6)
+        # Teczinho sem arco: PNG gerado no tamanho exato de exibição
+        # a partir da arte 1600x1600 da página, sem subsample do
+        # Tkinter (era isso que deixava o bonequinho sem qualidade).
         try:
-            mascote_img = tk.PhotoImage(data=TECZINHO_PNG_B64).subsample(3, 3)
+            mascote_img = tk.PhotoImage(data=TECZINHO_PNG_B64)
             janela._mascote_img = mascote_img  # segura a referência
-            arco_mascote.create_image(58, 58, image=mascote_img)
+            tk.Label(cabecalho, image=mascote_img, bg=CABECALHO,
+                     width=TECZINHO_TAMANHO, height=TECZINHO_TAMANHO,
+                     highlightthickness=0, bd=0).pack(
+                         side="left", padx=(18, 16), pady=8)
         except Exception:
-            arco_mascote.create_text(58, 58, text="💀", fill=CAB_TEXTO,
-                                     font=(FONTE, 28))
+            tk.Label(cabecalho, text="💀", bg=CABECALHO, fg=CAB_TEXTO,
+                     font=(FONTE, 44), width=3).pack(
+                         side="left", padx=(18, 16), pady=8)
         titulos = tk.Frame(cabecalho, bg=CABECALHO)
-        titulos.pack(side="left", padx=(10, 0), pady=18)
+        titulos.pack(side="left", padx=(4, 0), pady=28)
         tk.Label(titulos, text=NOME_APP, bg=CABECALHO, fg=CAB_TEXTO,
                  font=(FONTE, 27, "bold")).pack(anchor="w")
         tk.Label(titulos, text=f"{MASCOTE} cuida do seu PC · Indicação sem erro",
                  bg=CABECALHO, fg=MUTED, font=(FONTE, 11)).pack(anchor="w")
         atalhos = tk.Frame(cabecalho, bg=CABECALHO)
-        atalhos.pack(side="right", padx=18, pady=34)
+        atalhos.pack(side="right", padx=18, pady=50)
         botao_degrade(atalhos,
                       "🌙 Tema escuro" if tema == "claro" else "☀️ Tema claro",
                       lambda: montar("escuro" if tema == "claro" else "claro"),
@@ -424,7 +420,7 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             pintar_menu()
 
         def cartao(pai, **kwargs):
-            return tk.Frame(pai, bg=CARTAO, padx=16, pady=14,
+            return tk.Frame(pai, bg=CARTAO, padx=18, pady=16,
                             highlightbackground=BORDA, highlightthickness=1,
                             **kwargs)
 
@@ -432,20 +428,24 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             cor = cor_estado(texto)
             tk.Label(pai, text=f" {texto} ", bg=cor,
                      fg=MENU if cor in (AMARELO, "#e8a812") else "#ffffff",
-                     font=(FONTE, 9, "bold"), padx=6, pady=2).pack(side="left")
+                     font=(FONTE, 9, "bold"), padx=8, pady=3).pack(side="left")
 
         def mini_barra(pai, fracao: float, estado: str) -> None:
-            tela = tk.Canvas(pai, height=8, bg=CARTAO, highlightthickness=0)
-            tela.pack(fill="x", pady=(8, 2))
+            tela = tk.Canvas(pai, height=10, bg=CARTAO, highlightthickness=0)
+            tela.pack(fill="x", pady=(9, 2))
 
             def desenhar(_evento=None):
                 largura = max(tela.winfo_width(), 10)
                 tela.delete("all")
-                tela.create_rectangle(0, 1, largura, 7, fill=TRILHA, outline="")
-                tela.create_rectangle(
-                    0, 1, max(6, largura * max(0.0, min(1.0, fracao))), 7,
-                    fill=cor_estado(estado), outline="",
-                )
+                # trilho e progresso com pontas arredondadas
+                tela.create_oval(0, 1, 8, 9, fill=TRILHA, outline="")
+                tela.create_rectangle(4, 1, largura - 4, 9, fill=TRILHA, outline="")
+                tela.create_oval(largura - 8, 1, largura, 9, fill=TRILHA, outline="")
+                fim = max(8, largura * max(0.0, min(1.0, fracao)))
+                cor = cor_estado(estado)
+                tela.create_oval(0, 1, 8, 9, fill=cor, outline="")
+                tela.create_rectangle(4, 1, fim - 4, 9, fill=cor, outline="")
+                tela.create_oval(fim - 8, 1, fim, 9, fill=cor, outline="")
 
             tela.bind("<Configure>", desenhar)
 

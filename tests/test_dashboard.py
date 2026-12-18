@@ -148,7 +148,7 @@ class TestVisualV06(unittest.TestCase):
     def test_versao_06(self):
         from app import __version__
 
-        self.assertEqual(__version__, "0.7.0")
+        self.assertEqual(__version__, "0.8.0")
 
     def test_botao_degrade_png_transparente(self):
         import base64
@@ -186,3 +186,24 @@ class TestMeuPcDetalhado(unittest.TestCase):
         for trecho in ("DDR5", "2 pentes", "RTX 4070", "ASUS TUF",
                        "sem nome"):
             self.assertIn(trecho, texto)
+
+
+class TestVisualV08(unittest.TestCase):
+    def test_teczinho_tamanho_exato_sem_subsample(self):
+        import base64
+
+        from app.assets import TECZINHO_PNG_B64, TECZINHO_TAMANHO
+
+        png = base64.b64decode(TECZINHO_PNG_B64)
+        self.assertTrue(png.startswith(b"\x89PNG"))
+        self.assertEqual(TECZINHO_TAMANHO, 124)
+        # IHDR: 124x124 RGBA; exibido 1:1, sem redução no Tkinter
+        self.assertEqual(png[16:24], (124).to_bytes(4, "big") + (124).to_bytes(4, "big"))
+        self.assertEqual(png[25], 6)
+
+    def test_sem_arco_em_volta_do_mascote(self):
+        from pathlib import Path
+
+        gui = Path("app/gui.py").read_text(encoding="utf-8")
+        self.assertNotIn("arco_mascote", gui)
+        self.assertNotIn("subsample(3, 3)", gui)

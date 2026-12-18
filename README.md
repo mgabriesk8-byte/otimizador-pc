@@ -24,7 +24,7 @@ Plano completo em [docs/plano-mira-certa-hub.md](docs/plano-mira-certa-hub.md) e
 
 Detalhes em [docs/roteiro-mvp.md](docs/roteiro-mvp.md).
 
-## Como rodar o Mira Certa Hub (v0.7, somente leitura)
+## Como rodar o Mira Certa Hub (v0.8, somente leitura)
 
 Requer Python 3.10+ e nenhuma dependência externa. Na pasta do projeto:
 
@@ -58,15 +58,19 @@ O script **não altera nenhuma configuração** — só lê informações da má
 
 ## Status
 
-**v0.7 funcional (somente leitura)**: Meu PC em cartões ricos
+**v0.8 funcional (somente leitura)**: Teczinho sem arco em volta,
+gerado da arte própria 1600×1600 da página Mira Certa e exibido
+nítido em 124×124 no tamanho exato (sem a redução borrada do
+Tkinter), cartões/selos/barras com acabamento mais respirável.
+Base da v0.7: Meu PC em cartões ricos
 (sistema, processador com nome amigável, RAM com tipo/pentes quando
 detectável, placa de vídeo, armazenamento com barra e placa-mãe),
 abas Visão geral/Desempenho agora/Disco, botões Copiar resumo e
 Salvar relatório sem dados pessoais, Teczinho maior e nítido no
 cabeçalho com o título mais à direita e correção do TypeError da
 medição de ping no Windows. Visual no espírito da página Mira
-Certa — cabeçalho branco com o mascote Teczinho cercado por arco
-decorativo azul/roxo, título em fonte limpa, fundo claro, cartões
+Certa — cabeçalho branco com o mascote Teczinho nítido e sem arco,
+título em fonte limpa, fundo claro, cartões
 brancos, menu lateral roxo com quina arredondada e azul como cor de
 ação: botões em degradê azul próprio, medidor da nota em azul degradê
 sem serrilhamento e amarelo só como selo pontual de atenção. Dashboard no Início

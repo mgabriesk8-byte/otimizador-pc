@@ -152,3 +152,17 @@ Caminho planejado, nesta ordem:
   nenhum clique às cegas e nada copiado — só padrões genéricos
   de cartões, grade e abas.
 - Continua somente leitura: nenhum ajuste é aplicado nesta versão.
+
+## Novidades da v0.8 para conferir no beta
+
+- Feedback do Marcos aplicado: arco em volta do Teczinho removido.
+- Mascote gerado da arte própria 1600×1600 da página Mira Certa,
+  recorte quadrado e redução de qualidade direto para 124×124, o
+  tamanho exato de exibição. Sem redução posterior no Tkinter, que
+  era o que deixava o bonequinho sem qualidade.
+- Acabamento geral mais próximo de dashboard moderno, com
+  identidade própria: cartões e selos mais respiráveis, mini barras
+  com pontas arredondadas, azul/roxo Mira Certa nos dois temas.
+- Funções/organização o mais próximo possível em padrões genéricos,
+  sem copiar visual, ícones, textos ou assets de outro programa.
+- Continua somente leitura: nenhum ajuste é aplicado nesta versão.
