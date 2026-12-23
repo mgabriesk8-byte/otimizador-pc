@@ -145,13 +145,20 @@ class RegistroAjuste:
     estado: str = "planejado"  # planejado | aplicado | desfeito
     criado_em: str = ""
     atualizado_em: str = ""
+    # Etapa 2: registros podem ser só histórico informativo (ex.:
+    # limpeza de temporários, que NÃO volta) e instalações guardam o
+    # comando que desfaz (winget uninstall) para a Central executar.
+    desfazivel: bool = True
+    comando_desfazer: str = ""
 
 
 class CentralDesfazer:
     """Guarda o valor original de cada ajuste para desfazer item a item.
 
-    Nesta versão o registro existe e é testável, mas nenhum ajuste é
-    aplicado pelo app ainda — segurança primeiro.
+    Desde a Etapa 2 (v1.1) a Central também recebe as instalações via
+    winget (desfazíveis, com o comando de desinstalar guardado) e o
+    histórico informativo da limpeza (desfazivel=False: arquivo
+    temporário apagado não volta, e a tela deixa isso explícito).
     """
 
     def __init__(self, caminho: Path | None = None):
@@ -180,7 +187,8 @@ class CentralDesfazer:
         )
 
     def registrar(self, nome: str, descricao: str, valor_original: str,
-                  valor_novo: str) -> RegistroAjuste:
+                  valor_novo: str, desfazivel: bool = True,
+                  comando_desfazer: str = "") -> RegistroAjuste:
         agora = self._agora()
         registro = RegistroAjuste(
             id=f"ajuste-{len(self.registros) + 1:04d}",
@@ -190,6 +198,8 @@ class CentralDesfazer:
             valor_novo=valor_novo,
             criado_em=agora,
             atualizado_em=agora,
+            desfazivel=desfazivel,
+            comando_desfazer=comando_desfazer,
         )
         self.registros.append(registro)
         self.salvar()
@@ -216,4 +226,6 @@ class CentralDesfazer:
         return registro
 
     def pendentes(self) -> list[RegistroAjuste]:
-        return [r for r in self.registros if r.estado == "aplicado"]
+        """Aplicados e desfazíveis (histórico informativo fica de fora)."""
+        return [r for r in self.registros
+                if r.estado == "aplicado" and r.desfazivel]

@@ -24,7 +24,7 @@ Plano completo em [docs/plano-mira-certa-hub.md](docs/plano-mira-certa-hub.md) e
 
 Detalhes em [docs/roteiro-mvp.md](docs/roteiro-mvp.md).
 
-## Como rodar o Mira Certa Hub (v1.0 Etapa 1, somente leitura)
+## Como rodar o Mira Certa Hub (v1.1 Etapa 2)
 
 Requer Python 3.10+ e nenhuma dependência externa. Na pasta do projeto:
 
@@ -45,26 +45,31 @@ python -m app atualizar      # verificar atualização (manifesto público)
 python -m unittest discover -s tests   # testes automatizados
 ```
 
-### Estrutura da interface (v1.0 Etapa 1)
+### Estrutura da interface (v1.1 Etapa 2)
 
-Menu lateral claro (roxinho claro + branco), Teczinho no topo e card
-da Mira Certa Tech no rodapé do menu, com as seções nesta ordem:
-**Início** (nota de saúde, Analisar PC, Meu computador resumido e
-acessos rápidos), **Pós-formatação** (assistente de 7 etapas descrito;
-execução em etapa futura), **Programas** (catálogo por categorias —
-Web, Compactadores, Games, Básicos, Desenvolvedor — com revisão dos
-comandos winget; aba Instalados com a lista somente leitura),
-**Otimizar**, **Meu PC**, **Diagnósticos**, **Recuperação** (Central
-Desfazer) e **Configurações** (avisos planejados, verificar
+Menu lateral claro (roxinho claro + branco, com contornos e cores
+definidos), Teczinho no topo e card da Mira Certa Tech no rodapé do
+menu, com as seções nesta ordem: **Início** (nota de saúde, Analisar
+PC, Meu computador resumido e acessos rápidos), **Pós-formatação**
+(assistente de 7 etapas descrito; execução em etapa futura),
+**Programas** (catálogo por categorias — Web, Compactadores, Games,
+Básicos, Desenvolvedor — com revisão e **instalação de verdade via
+winget**; aba Instalados com a lista somente leitura), **Otimizar**
+(com **limpeza real** dos temporários seguros), **Meu PC**,
+**Diagnósticos**, **Recuperação** (Central Desfazer, com desinstalar
+de verdade) e **Configurações** (avisos planejados, verificar
 atualização, tema claro/escuro e Sobre). Detalhes em
-[docs/etapa-1-estrutura.md](docs/etapa-1-estrutura.md).
+[docs/etapa-1-estrutura.md](docs/etapa-1-estrutura.md) e
+[docs/etapa-2-fluidez-visual-aplicar.md](docs/etapa-2-fluidez-visual-aplicar.md).
 
-Nesta versão **nada é aplicado nem instalado**: analisar → mostrar →
-confirmar → aplicar é a regra, e a etapa de aplicar entra depois,
-ajuste a ajuste, sempre com valor original guardado na Central
-Desfazer. Em Programas, a tela de revisão mostra os comandos winget
-exatos que seriam executados — o botão de instalar fica desabilitado
-até a próxima etapa.
+Etapa 2, em resumo: **fluidez** (leituras pesadas em thread, com
+"Analisando..." e a janela sempre livre), **visual definido**
+(contorno, sombra e cores saturadas, sem perder a identidade) e o
+primeiro **aplicar de verdade** — instalar programas via winget e
+limpar temporários, sempre com confirmação explícita na tela,
+resultado visível e registro na Central Desfazer. O atualizador do
+app também ganhou canal: o manifesto público das releases do GitHub
+(versões novas precisam sair como **release de tag** `v*`).
 
 ## Como rodar o diagnóstico (somente leitura)
 
@@ -76,11 +81,21 @@ O script **não altera nenhuma configuração** — só lê informações da má
 
 ## Status
 
-**v1.0 Etapa 1 (somente leitura)**: nova estrutura visual com menu
-lateral claro, Teczinho no topo, card Mira Certa Tech no rodapé do
-menu e Programas por categorias com revisão de comandos winget (sem
-instalar). 56 testes automatizados passando e GUI conferida seção a
-seção. Detalhes em [docs/etapa-1-estrutura.md](docs/etapa-1-estrutura.md).
+**v1.1 Etapa 2**: fluidez (análises em thread, sem congelar a
+janela), visual definido (contorno/sombra/cores saturadas),
+instalação de verdade via winget com confirmação e desfazer na
+Central, limpeza real dos temporários seguros com antes/depois
+medido e canal de atualização publicado (manifesto das releases).
+76 testes automatizados passando e GUI conferida seção a seção em
+display virtual. Detalhes em
+[docs/etapa-2-fluidez-visual-aplicar.md](docs/etapa-2-fluidez-visual-aplicar.md).
+
+Histórico — **v1.0 Etapa 1 (somente leitura)**: nova estrutura visual
+com menu lateral claro, Teczinho no topo, card Mira Certa Tech no
+rodapé do menu e Programas por categorias com revisão de comandos
+winget (sem instalar). 56 testes automatizados passando e GUI
+conferida seção a seção. Detalhes em
+[docs/etapa-1-estrutura.md](docs/etapa-1-estrutura.md).
 
 Histórico — **v0.9 funcional (somente leitura)**: base do executável Windows
 (PyInstaller em modo janela, ícone do Teczinho, script

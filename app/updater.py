@@ -4,9 +4,14 @@ Fluxo combinado: mudança publicada -> botão "Verificar atualização"
 lê um manifesto público -> mostra a novidade -> só baixa após
 confirmação do usuário -> confere o SHA-256 antes de abrir o
 instalador/atualizador. Nada de atualização silenciosa como padrão
-e nenhum token embutido no aplicativo: repositório privado exige
-autenticação, então o canal final é release pública ou servidor
-próprio da Mira Certa servindo manifesto + instalador por HTTPS.
+e nenhum token embutido no aplicativo.
+
+Canal (Etapa 2, v1.1): o manifesto padrão é o `update-manifest.json`
+anexado às releases do GitHub do projeto (gerado pelo workflow
+`release-windows.yml` a cada release de tag `v*`). A URL com
+`releases/latest/download/...` sempre aponta para a release mais
+recente. Pré-requisito: versão nova precisa sair como RELEASE DE
+TAG — build por workflow_dispatch gera só artefato, sem manifesto.
 """
 
 from __future__ import annotations
@@ -22,12 +27,16 @@ from urllib.parse import urlparse
 
 from . import __version__
 
-# Canal ainda não publicado: sem URL configurada, o botão avisa com
-# honestidade em vez de fingir que atualizou. Para publicar, sirva o
-# manifesto por HTTPS público e configure a URL aqui, na variável de
-# ambiente MIRA_CERTA_UPDATE_MANIFEST_URL ou em
+# Manifesto público padrão: o update-manifest.json da release mais
+# recente no GitHub (o workflow anexa esse arquivo às releases de
+# tag, junto do MiraCertaHub.exe). Overrides, nesta ordem, têm
+# prioridade sobre o padrão: variável de ambiente
+# MIRA_CERTA_UPDATE_MANIFEST_URL, depois
 # ~/.mira-certa-hub/update.json {"manifest_url": "https://..."}.
-URL_MANIFESTO_PADRAO = ""
+URL_MANIFESTO_PADRAO = (
+    "https://github.com/mgabriesk8-byte/otimizador-pc"
+    "/releases/latest/download/update-manifest.json"
+)
 VARIAVEL_AMBIENTE = "MIRA_CERTA_UPDATE_MANIFEST_URL"
 ARQUIVO_CONFIG = Path.home() / ".mira-certa-hub" / "update.json"
 PASTA_DOWNLOADS = Path.home() / ".mira-certa-hub" / "updates"
@@ -142,7 +151,7 @@ def verificar_atualizacao(url_manifesto: str | None = None,
             mensagem=f"Versão {manifesto.versao} disponível (você está na {versao_atual}).")
     return ResultadoVerificacao(
         estado="atualizado", versao_atual=versao_atual, manifesto=manifesto,
-        mensagem=f"Você já está na versão mais recente ({versao_atual}).")
+        mensagem=f"Você está na versão mais recente ({versao_atual}).")
 
 
 def sha256_bytes(dados: bytes) -> str:

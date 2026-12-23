@@ -135,8 +135,10 @@ class TestVisualV06(unittest.TestCase):
         self.assertEqual(cor_estado("Seguro"), "#2f7df6")
         # amarelo não é mais cor de botão/ativo, só selo de atenção
         self.assertNotEqual(AZUL_ATIVO, "#ffd21f")
-        self.assertTrue(AZUL.startswith("#25"))
-        self.assertTrue(AZUL_CLARO.startswith("#38"))
+        # Etapa 2: azul de ação mais saturado/definido (feedback do
+        # Marcos: a v1.0 ficou "lavada") — #1d4ed8 -> #0284c7.
+        self.assertEqual(AZUL, "#1d4ed8")
+        self.assertEqual(AZUL_CLARO, "#0284c7")
 
     def test_medidor_degrade_difere_do_solido(self):
         from app.gui import medidor_png_b64
@@ -145,10 +147,10 @@ class TestVisualV06(unittest.TestCase):
         solido = medidor_png_b64(96, "#2563eb")
         self.assertNotEqual(degrade, solido)
 
-    def test_versao_10(self):
+    def test_versao_11(self):
         from app import __version__
 
-        self.assertEqual(__version__, "1.0.0")
+        self.assertEqual(__version__, "1.1.0")
 
     def test_botao_degrade_png_transparente(self):
         import base64

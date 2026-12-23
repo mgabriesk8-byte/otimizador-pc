@@ -6,10 +6,12 @@ descrição curta em português e, quando existe ID oficial conhecido
 no winget, esse ID. Item sem ID confiável fica marcado como
 "site oficial" — ID de winget nunca é inventado.
 
-Nesta etapa NADA é instalado: o catálogo só monta a revisão (a lista
-e os comandos exatos que seriam executados). A instalação de verdade
-entra numa etapa futura, com confirmação e ponto de restauração,
-seguindo a regra do projeto: analisar → mostrar → confirmar → aplicar.
+Desde a Etapa 2 (v1.1), itens com ID do winget podem ser instalados
+de verdade a partir da tela de revisão — sempre com confirmação
+explícita, um por vez, com o resultado de cada um na tela e registro
+na Central Desfazer (ver `app/instalacao.py`). Itens "site oficial"
+continuam só informativos. Regra do projeto: analisar → mostrar →
+confirmar → aplicar.
 """
 
 from __future__ import annotations
@@ -27,14 +29,28 @@ class ProgramaCatalogo:
     def fonte(self) -> str:
         return "winget" if self.winget_id else "site oficial"
 
-    def comando_winget(self) -> str | None:
-        """Comando exato que SERIA executado numa etapa futura."""
+    def comando_instalar_args(self) -> list[str] | None:
+        """Argumentos exatos da instalação via winget (Etapa 2)."""
         if not self.winget_id:
             return None
-        return (
-            f"winget install --id {self.winget_id} --exact "
-            "--accept-source-agreements --accept-package-agreements"
-        )
+        return [
+            "winget", "install", "--id", self.winget_id, "-e",
+            "--accept-source-agreements", "--accept-package-agreements",
+        ]
+
+    def comando_desinstalar_args(self) -> list[str] | None:
+        """Argumentos para desfazer a instalação (Central Desfazer)."""
+        if not self.winget_id:
+            return None
+        return [
+            "winget", "uninstall", "--id", self.winget_id, "-e",
+            "--accept-source-agreements",
+        ]
+
+    def comando_winget(self) -> str | None:
+        """Comando de instalação como texto, para mostrar na tela."""
+        argumentos = self.comando_instalar_args()
+        return " ".join(argumentos) if argumentos else None
 
 
 # Ordem das categorias = ordem das abas na tela de Programas.
@@ -193,11 +209,12 @@ def todos_programas() -> list[ProgramaCatalogo]:
 
 
 def plano_revisao(selecionados: list[ProgramaCatalogo]) -> list[str]:
-    """Linhas da tela de revisão: o que SERIA feito, sem executar nada."""
+    """Linhas da tela de revisão: o que será feito, antes de confirmar."""
     linhas = [
         f"{len(selecionados)} programa(s) selecionado(s) para revisão.",
-        "Nada será instalado nesta etapa — instalação entra na próxima, "
-        "com confirmação e ponto de restauração.",
+        "A instalação só acontece quando você confirmar na tela, um "
+        "programa por vez, e cada instalação fica registrada na Central "
+        "Desfazer (Recuperação) para desinstalar quando quiser.",
         "",
     ]
     for item in selecionados:

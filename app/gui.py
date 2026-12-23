@@ -1,16 +1,20 @@
-"""Interface gráfica Tkinter do Mira Certa Hub v1.0 (Etapa 1).
+"""Interface gráfica Tkinter do Mira Certa Hub v1.1 (Etapa 2).
 
-Estrutura nova aprovada pelo Marcos em 23/12/2026, na mesma ordem de
+Estrutura aprovada pelo Marcos em 23/12/2026, na mesma ordem de
 seções da referência de funções: Início, Pós-formatação, Programas,
 Otimizar, Meu PC, Diagnósticos, Recuperação e Configurações. Código,
 textos, ícones e marca são próprios da Mira Certa Tech.
 
-Identidade v1.0: menu lateral claro (roxinho claro + branco) com o
-Teczinho no topo e o card da Mira Certa Tech no rodapé do menu; fundo
-claro e cartões brancos. Tema escuro continua disponível nas
-Configurações. Somente leitura/análise: nenhum botão aplica ajuste,
-apaga arquivo ou instala programa — Programas só monta a revisão dos
-comandos que seriam executados numa etapa futura.
+Etapa 2 (feedback do Marcos ao testar a v1.0):
+- **Fluidez**: toda leitura pesada roda em thread separada, com
+  "Analisando..." na tela e a interface sempre responsiva.
+- **Visual definido**: roxinho claro + branco com contornos, sombras
+  e cores saturadas — nada de visual lavado. Tema escuro mantido.
+- **Aplicar de verdade, com confirmação**: instalar programas via
+  winget (um por vez, resultado na tela, registro na Central
+  Desfazer) e limpeza real dos temporários seguros (antes/depois
+  medido; arquivo apagado não volta e a tela avisa).
+Regra permanente: analisar → mostrar → confirmar → aplicar.
 """
 
 from __future__ import annotations
@@ -27,18 +31,24 @@ from pathlib import Path
 from . import __version__
 from .analysis import (
     HistoricoBenchmark,
-    analisar_limpeza,
     analisar_modo_jogo,
     executar_benchmark,
     formatar_bytes,
     inicializacao_com_selos,
     listar_programas,
-    total_limpeza,
 )
 from .core import CentralDesfazer, melhor_alvo
 from .assets import TECZINHO_PNG_B64, TECZINHO_TAMANHO
 from .dashboard import cor_estado, montar_dashboard
 from .icons import icone_png_b64
+from .instalacao import (
+    desinstalar_por_id,
+    extrair_id_winget,
+    instalar_programas,
+    no_windows,
+    winget_disponivel,
+)
+from .limpeza import alvos_limpeza_segura, executar_limpeza, medir_alvos
 from .links import ASSINATURA, LINKS, MASCOTE, NOME_APP, texto_sobre
 from .programas_catalogo import (
     categorias as categorias_programas,
@@ -62,9 +72,9 @@ from .system_info import (
 )
 
 AMARELO = "#ffd21f"  # destaque pontual (selo), não mais cor de botão
-AZUL = "#2563eb"          # cor de ação principal
-AZUL_CLARO = "#38bdf8"    # fim do degradê azul próprio
-AZUL_ATIVO = "#7dd3fc"    # ícone/texto ativo no menu roxo
+AZUL = "#1d4ed8"          # cor de ação principal (Etapa 2: saturada)
+AZUL_CLARO = "#0284c7"    # fim do degradê azul próprio (saturado)
+AZUL_ATIVO = "#0369a1"    # ícone/texto ativo no menu roxo
 
 # Temas alternáveis, identidade própria Mira Certa: claro no espírito
 # da página (topo branco, fundo claro, cartões brancos) e escuro
@@ -72,20 +82,25 @@ AZUL_ATIVO = "#7dd3fc"    # ícone/texto ativo no menu roxo
 # sem copiar visual, textos ou assets de outro programa.
 TEMAS = {
     "claro": {
-        # v1.0: menu lateral claro — roxinho claro com branco e texto
-        # roxo escuro (identidade aprovada pelo Marcos em 23/12/2026).
-        "FUNDO": "#f4f1fa", "MENU": "#e9e1fb", "CARTAO": "#ffffff",
-        "BORDA": "#ddd2f7", "TEXTO": "#241a33", "TEXTO_MENU": "#2b1650",
-        "MUTED": "#6f6390", "ROXO_BOTAO": "#ddd0fa", "TRILHA": "#e7e0f7",
+        # Menu lateral claro — roxinho claro com branco e texto roxo
+        # escuro (identidade aprovada pelo Marcos em 23/12/2026).
+        # Etapa 2: mesma identidade, com DEFINIÇÃO — bordas fortes,
+        # sombra visível, fundo e menu mais presentes e texto com
+        # contraste de verdade (feedback: a v1.0 ficou "lavada").
+        "FUNDO": "#ece5fa", "MENU": "#ddcdfc", "CARTAO": "#ffffff",
+        "BORDA": "#9d83d6", "SOMBRA": "#b7a3e3",
+        "TEXTO": "#1c1130", "TEXTO_MENU": "#2b1650",
+        "MUTED": "#52436f", "ROXO_BOTAO": "#c9b4f8", "TRILHA": "#ddd0f7",
         "CABECALHO": "#ffffff", "CAB_TEXTO": "#2b1650",
         "DESTAQUE": "#2b1650", "MENU_ATIVO": "#ffffff",
-        "MENU_HOVER": "#f1eafd", "ICONE_MENU": "#4a2b8f",
-        "ICONE_ATIVO": "#2563eb", "CARD_MENU": "#ffffff",
+        "MENU_HOVER": "#e9defe", "ICONE_MENU": "#3d1f7a",
+        "ICONE_ATIVO": "#1d4ed8", "CARD_MENU": "#ffffff",
     },
     "escuro": {
         "FUNDO": "#17121f", "MENU": "#201631", "CARTAO": "#241a33",
-        "BORDA": "#3a2c55", "TEXTO": "#f5f1ff", "TEXTO_MENU": "#f5f1ff",
-        "MUTED": "#b8a9d9", "ROXO_BOTAO": "#3a2760", "TRILHA": "#3a2c55",
+        "BORDA": "#5d4896", "SOMBRA": "#0d0817",
+        "TEXTO": "#f5f1ff", "TEXTO_MENU": "#f5f1ff",
+        "MUTED": "#c2b2e2", "ROXO_BOTAO": "#3a2760", "TRILHA": "#3a2c55",
         "CABECALHO": "#201631", "CAB_TEXTO": "#ffffff",
         "DESTAQUE": "#7dd3fc", "MENU_ATIVO": "#33204f",
         "MENU_HOVER": "#2a1b42", "ICONE_MENU": "#b8a9d9",
@@ -98,6 +113,7 @@ FUNDO = TEMAS["claro"]["FUNDO"]
 MENU = TEMAS["claro"]["MENU"]
 CARTAO = TEMAS["claro"]["CARTAO"]
 BORDA = TEMAS["claro"]["BORDA"]
+SOMBRA = TEMAS["claro"]["SOMBRA"]
 TEXTO = TEMAS["claro"]["TEXTO"]
 TEXTO_MENU = TEMAS["claro"]["TEXTO_MENU"]
 MUTED = TEMAS["claro"]["MUTED"]
@@ -264,12 +280,13 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
     janela.configure(bg=FUNDO)
 
     def montar(tema: str = "claro") -> None:
-        global FUNDO, MENU, CARTAO, BORDA, TEXTO, TEXTO_MENU, MUTED
+        global FUNDO, MENU, CARTAO, BORDA, SOMBRA, TEXTO, TEXTO_MENU, MUTED
         global ROXO_BOTAO, TRILHA, CABECALHO, CAB_TEXTO, DESTAQUE
         global MENU_ATIVO, MENU_HOVER, ICONE_MENU, ICONE_ATIVO, CARD_MENU
         paleta = TEMAS[tema]
         FUNDO, MENU, CARTAO = paleta["FUNDO"], paleta["MENU"], paleta["CARTAO"]
-        BORDA, TEXTO = paleta["BORDA"], paleta["TEXTO"]
+        BORDA, SOMBRA = paleta["BORDA"], paleta["SOMBRA"]
+        TEXTO = paleta["TEXTO"]
         TEXTO_MENU, MUTED = paleta["TEXTO_MENU"], paleta["MUTED"]
         ROXO_BOTAO, TRILHA = paleta["ROXO_BOTAO"], paleta["TRILHA"]
         CABECALHO, CAB_TEXTO = paleta["CABECALHO"], paleta["CAB_TEXTO"]
@@ -399,10 +416,29 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
 
         botoes_menu: dict[str, object] = {}
 
+        # Etapa 2 (fluidez): contador de navegação. Cada troca de
+        # tela invalida conclusões de threads antigas, para uma
+        # análise atrasada não desenhar por cima da tela atual.
+        navegacao = {"id": 0}
+
         def limpar_corpo() -> None:
+            navegacao["id"] += 1
             for filho in corpo.winfo_children():
                 filho.destroy()
             rolagem.yview_moveto(0)
+
+        def em_segundo_plano(trabalho, ao_concluir) -> None:
+            """Roda `trabalho()` em thread separada (a janela não
+            congela) e entrega o resultado na thread principal.
+            Exceções chegam como resultado para a tela mostrar."""
+            def alvo() -> None:
+                try:
+                    resultado = trabalho()
+                except Exception as exc:  # noqa: BLE001 - vira aviso na tela
+                    resultado = exc
+                janela.after(0, lambda: ao_concluir(resultado))
+
+            threading.Thread(target=alvo, daemon=True).start()
 
         secao_atual = {"nome": "Início"}
 
@@ -424,9 +460,37 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             pintar_menu()
 
         def cartao(pai, **kwargs):
-            return tk.Frame(pai, bg=CARTAO, padx=18, pady=16,
-                            highlightbackground=BORDA, highlightthickness=1,
-                            **kwargs)
+            """Cartão com contorno forte e faixa-sombra (definição).
+
+            Etapa 2: borda de 2px em roxo firme + faixa inferior em
+            tom mais escuro simulando a sombra/elevação do cartão.
+            Filhos empacotados depois entram acima da faixa.
+            """
+            caixa = tk.Frame(pai, bg=CARTAO, padx=18, pady=16,
+                             highlightbackground=BORDA, highlightthickness=2,
+                             **kwargs)
+            tk.Frame(caixa, bg=SOMBRA, height=5).pack(
+                side="bottom", fill="x", pady=(12, 0))
+            return caixa
+
+        def rotulo_carregando(pai, texto: str = "Analisando..."):
+            """Indicador simples enquanto a thread de leitura roda."""
+            caixa = cartao(pai)
+            caixa.pack(fill="x")
+            tk.Label(caixa, text=f"⏳ {texto}", bg=CARTAO, fg=DESTAQUE,
+                     font=(FONTE, 13, "bold")).pack(anchor="w")
+            tk.Label(caixa, text="A janela continua livre — pode "
+                                 "trocar de seção enquanto isso.",
+                     bg=CARTAO, fg=MUTED, font=(FONTE, 10)).pack(
+                         anchor="w", pady=(4, 0))
+            return caixa
+
+        def cartao_erro(pai, texto: str) -> None:
+            caixa = cartao(pai)
+            caixa.pack(fill="x")
+            tk.Label(caixa, text=texto, bg=CARTAO, fg=TEXTO,
+                     font=(FONTE, 11), wraplength=720,
+                     justify="left").pack(anchor="w")
 
         def selo(pai, texto: str) -> None:
             cor = cor_estado(texto)
@@ -455,13 +519,34 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
 
         # --- dashboard do Início ---------------------------------------------
         def mostrar_inicio() -> None:
+            """Início: a análise roda em thread (Etapa 2, fluidez)."""
             marcar_menu("Início")
             limpar_corpo()
-            itens = listar_inicializacao()
-            info = info_sistema()
-            verificacoes = verificacoes_saude(info, itens_inicializacao=len(itens))
-            dados = montar_dashboard(info, verificacoes, len(itens))
+            meu_id = navegacao["id"]
+            rotulo_carregando(corpo, "Analisando o PC...")
 
+            def trabalho():
+                itens = listar_inicializacao()
+                info = info_sistema()
+                verificacoes = verificacoes_saude(
+                    info, itens_inicializacao=len(itens))
+                dados = montar_dashboard(info, verificacoes, len(itens))
+                return itens, info, verificacoes, dados
+
+            def concluir(resultado) -> None:
+                if meu_id != navegacao["id"]:
+                    return  # usuário já trocou de seção
+                limpar_corpo()
+                if isinstance(resultado, Exception):
+                    cartao_erro(corpo, "Não consegui analisar o PC agora: "
+                                       f"{resultado}")
+                    return
+                itens, info, verificacoes, dados = resultado
+                _inicio_conteudo(itens, info, verificacoes, dados)
+
+            em_segundo_plano(trabalho, concluir)
+
+        def _inicio_conteudo(itens, info, verificacoes, dados) -> None:
             # Barra de ações: analisar de novo + acessos rápidos
             acoes_inicio = tk.Frame(corpo, bg=FUNDO)
             acoes_inicio.pack(fill="x", pady=(2, 12))
@@ -471,10 +556,8 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                 ("Pós-formatação", lambda: mostrar_texto(
                     "Pós-formatação", texto_pos_formatacao())),
                 ("Programas", lambda: mostrar_programas()),
-                ("Testar internet", lambda: mostrar_texto(
-                    "Diagnósticos", texto_diagnosticos())),
-                ("Desfazer alterações", lambda: mostrar_texto(
-                    "Recuperação", texto_recuperacao())),
+                ("Testar internet", lambda: mostrar_diagnosticos()),
+                ("Desfazer alterações", lambda: mostrar_recuperacao()),
             ]:
                 tk.Button(acoes_inicio, text=rotulo, relief="flat", cursor="hand2",
                           bg=CARTAO, fg=TEXTO, activebackground=MENU_HOVER,
@@ -496,8 +579,8 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             medidor.pack()
             cor_ini, cor_fim = (
                 (AZUL, AZUL_CLARO) if dados.nota >= 75 else
-                ("#e8a812", "#f59e0b") if dados.nota >= 50 else
-                ("#e11d48", "#ff5a6e"))
+                ("#d97706", "#f59e0b") if dados.nota >= 50 else
+                ("#dc2626", "#f43f5e"))
             imagem_medidor = tk.PhotoImage(
                 data=medidor_png_b64(dados.nota, cor_ini, cor_fim)).subsample(2, 2)
             janela._medidor_img = imagem_medidor  # segura a referência
@@ -616,11 +699,8 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             janela.update_idletasks()
 
         # --- seções em cartões -------------------------------------------------
-        def mostrar_texto(secao: str, texto: str) -> None:
-            marcar_menu(secao)
-            limpar_corpo()
-            caixa = cartao(corpo)
-            caixa.pack(fill="x")
+        def preencher_cartao_texto(caixa, texto: str) -> None:
+            """Desenha linhas de texto num cartão (com selos [x])."""
             padrao_selo = re.compile(r"^\[([^\]]+)\]\s*(.*)$")
             for linha_texto in texto.splitlines():
                 if not linha_texto.strip():
@@ -644,6 +724,13 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                              justify="left").pack(anchor="w", pady=2)
             janela.update_idletasks()
 
+        def mostrar_texto(secao: str, texto: str) -> None:
+            marcar_menu(secao)
+            limpar_corpo()
+            caixa = cartao(corpo)
+            caixa.pack(fill="x")
+            preencher_cartao_texto(caixa, texto)
+
         def texto_modo_jogo() -> str:
             linhas = ["Modo Jogo — análise, sem aplicar ajuste", ""]
             linhas += [item.resumo() for item in analisar_modo_jogo()]
@@ -654,25 +741,164 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             ]
             return "\n".join(linhas)
 
-        def texto_otimizar() -> str:
-            categorias = analisar_limpeza()
-            itens = inicializacao_com_selos(listar_inicializacao())
-            linhas = ["Otimizar — análise de limpeza (nada apagado)", ""]
-            linhas += [categoria.resumo() for categoria in categorias]
-            linhas += [
-                "",
-                f"Total estimado conhecido: {formatar_bytes(total_limpeza(categorias))}",
-                "Limpeza de verdade entra depois, com prévia, confirmação e Lixeira.",
-                "",
-                f"Inicialização: {len(itens)} itens",
-            ]
-            linhas += [f"[{item['selo']}] {item['nome']}" for item in itens] or [
-                "- Nenhum item listado neste sistema."
-            ]
+        def mostrar_otimizar() -> None:
+            """Otimizar: análise em thread + limpeza real dos seguros."""
+            marcar_menu("Otimizar")
+            limpar_corpo()
+            meu_id = navegacao["id"]
+            rotulo_carregando(corpo, "Analisando limpeza e inicialização...")
+
+            def trabalho():
+                alvos = alvos_limpeza_segura()
+                medicoes = medir_alvos(alvos)
+                itens = inicializacao_com_selos(listar_inicializacao())
+                return alvos, medicoes, itens
+
+            def concluir(resultado) -> None:
+                if meu_id != navegacao["id"]:
+                    return
+                limpar_corpo()
+                if isinstance(resultado, Exception):
+                    cartao_erro(corpo, "Não consegui analisar agora: "
+                                       f"{resultado}")
+                    return
+                alvos, medicoes, itens = resultado
+                _otimizar_conteudo(alvos, medicoes, itens)
+
+            em_segundo_plano(trabalho, concluir)
+
+        def _otimizar_conteudo(alvos, medicoes, itens) -> None:
+            from tkinter import messagebox
+
+            total = sum(m.bytes_estimados for m in medicoes if m.acessivel)
+            # --- Limpeza real e segura -----------------------------------
+            caixa = cartao(corpo)
+            caixa.pack(fill="x", pady=(0, 12))
+            tk.Label(caixa, text="Limpeza de temporários — de verdade",
+                     bg=CARTAO, fg=DESTAQUE, font=(FONTE, 14, "bold")).pack(
+                         anchor="w", pady=(0, 6))
+            tk.Label(caixa,
+                     text="Só pastas seguras: temporários do usuário, "
+                          "temporários do Windows e miniaturas/cache de "
+                          "ícones. Nada de registro do Windows e nada de "
+                          "Lixeira nesta etapa.",
+                     bg=CARTAO, fg=TEXTO, font=(FONTE, 11), wraplength=760,
+                     justify="left").pack(anchor="w", pady=(0, 8))
+            for medicao in medicoes:
+                linha = tk.Frame(caixa, bg=CARTAO)
+                linha.pack(fill="x", pady=2)
+                tk.Label(linha, text=medicao.nome, bg=CARTAO, fg=TEXTO,
+                         font=(FONTE, 11, "bold")).pack(side="left")
+                detalhe = (f"{formatar_bytes(medicao.bytes_estimados)} em "
+                           f"{medicao.arquivos} arquivos"
+                           if medicao.acessivel
+                           else "sem acesso de leitura nesta conta")
+                tk.Label(linha, text=detalhe, bg=CARTAO, fg=MUTED,
+                         font=(FONTE, 11)).pack(side="right")
+            tk.Label(caixa, text=f"Total que dá para liberar: "
+                                 f"{formatar_bytes(total)}",
+                     bg=CARTAO, fg=DESTAQUE, font=(FONTE, 13, "bold")).pack(
+                         anchor="w", pady=(10, 4))
+            tk.Label(caixa,
+                     text="⚠️ Honestidade da casa: arquivo temporário "
+                          "apagado NÃO volta. Por isso a limpeza entra na "
+                          "Central Desfazer só como histórico — não dá "
+                          "para desfazer. Arquivo em uso é pulado, nunca "
+                          "forçado.",
+                     bg=CARTAO, fg=MUTED, font=(FONTE, 10), wraplength=760,
+                     justify="left").pack(anchor="w", pady=(0, 10))
+            status = tk.Label(caixa, text="", bg=CARTAO, fg=AZUL,
+                              font=(FONTE, 11, "bold"), wraplength=760,
+                              justify="left")
+            status.pack(anchor="w", pady=(0, 8))
+
+            botao_limpar = botao_degrade(
+                caixa, "🧹 Limpar temporários agora",
+                lambda: confirmar_limpeza(), CARTAO)
+            if total > 0:
+                botao_limpar.pack(anchor="w")
+            else:
+                tk.Label(caixa, text="Nada para limpar agora — as pastas "
+                                     "seguras já estão vazias. 👍",
+                         bg=CARTAO, fg=TEXTO, font=(FONTE, 11)).pack(
+                             anchor="w")
+
+            def confirmar_limpeza() -> None:
+                lista = "\n".join(
+                    f"- {m.nome}: {formatar_bytes(m.bytes_estimados)}"
+                    for m in medicoes if m.acessivel)
+                if not messagebox.askyesno(
+                        "Confirmar limpeza",
+                        "Vou apagar os arquivos temporários destas "
+                        f"pastas:\n\n{lista}\n\n"
+                        f"Total: {formatar_bytes(total)}\n\n"
+                        "Arquivo temporário apagado NÃO volta. "
+                        "Arquivo em uso será pulado. Limpar agora?",
+                        parent=janela):
+                    return
+                botao_limpar.destroy()
+                status.configure(text="Limpando... pode mexer na janela "
+                                      "enquanto isso.")
+
+                def progresso(nome_alvo: str) -> None:
+                    janela.after(0, lambda n=nome_alvo: status.configure(
+                        text=f"Limpando: {n}..."))
+
+                def concluir_limpeza(resultado) -> None:
+                    if isinstance(resultado, Exception):
+                        status.configure(
+                            text=f"A limpeza falhou: {resultado}")
+                        return
+                    central = CentralDesfazer(ARQUIVO_DESFAZER)
+                    registro = central.registrar(
+                        "Limpeza de temporários",
+                        "Histórico informativo: arquivos temporários "
+                        "apagados NÃO voltam.",
+                        formatar_bytes(resultado.bytes_antes),
+                        f"{formatar_bytes(resultado.bytes_liberados)} "
+                        "liberados",
+                        desfazivel=False)
+                    central.marcar_aplicado(registro.id)
+                    status.configure(
+                        text=f"✅ Pronto! Antes: "
+                             f"{formatar_bytes(resultado.bytes_antes)} → "
+                             f"depois: "
+                             f"{formatar_bytes(resultado.bytes_depois)}. "
+                             f"Espaço liberado: "
+                             f"{formatar_bytes(resultado.bytes_liberados)} "
+                             f"({resultado.arquivos_apagados} arquivos "
+                             f"apagados, {resultado.arquivos_pulados} "
+                             "pulados por estarem em uso ou sem permissão).")
+                    botao_degrade(caixa, "🔄 Analisar de novo",
+                                  mostrar_otimizar, CARTAO).pack(anchor="w")
+
+                em_segundo_plano(
+                    lambda: executar_limpeza(alvos, progresso=progresso),
+                    concluir_limpeza)
+
+            # --- Inicialização com selos ----------------------------------
+            caixa_ini = cartao(corpo)
+            caixa_ini.pack(fill="x", pady=(0, 12))
+            tk.Label(caixa_ini, text=f"Inicialização: {len(itens)} itens",
+                     bg=CARTAO, fg=DESTAQUE, font=(FONTE, 13, "bold")).pack(
+                         anchor="w", pady=(0, 8))
+            if not itens:
+                tk.Label(caixa_ini, text="- Nenhum item listado neste sistema.",
+                         bg=CARTAO, fg=TEXTO, font=(FONTE, 11)).pack(anchor="w")
+            for item in itens:
+                linha = tk.Frame(caixa_ini, bg=CARTAO)
+                linha.pack(fill="x", pady=3)
+                selo(linha, item["selo"])
+                tk.Label(linha, text=f"  {item['nome']}", bg=CARTAO, fg=TEXTO,
+                         font=(FONTE, 11), wraplength=640,
+                         justify="left").pack(side="left", anchor="w")
+
             # Modo Jogo saiu do menu na estrutura nova; a análise dele
             # continua acessível aqui, dentro de Otimizar.
-            linhas += ["", ""] + texto_modo_jogo().splitlines()
-            return "\n".join(linhas)
+            caixa_jogo = cartao(corpo)
+            caixa_jogo.pack(fill="x")
+            preencher_cartao_texto(caixa_jogo, texto_modo_jogo())
+            janela.update_idletasks()
 
         def texto_pos_formatacao() -> str:
             return "\n".join([
@@ -711,12 +937,14 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
         selecao_programas: dict[str, object] = {}
 
         def mostrar_programas(aba: str = "Web") -> None:
-            """Programas por categorias + instalados + revisão (sem instalar)."""
+            """Programas por categorias + instalados + revisão/instalar."""
             marcar_menu("Programas")
             limpar_corpo()
+            meu_id = navegacao["id"]
             tk.Label(corpo,
-                     text="Escolha por categoria, revise a lista e veja os comandos. "
-                          "Nesta etapa nada é instalado.",
+                     text="Escolha por categoria, revise a lista e, se "
+                          "quiser, instale de verdade — sempre com a sua "
+                          "confirmação, um programa por vez.",
                      bg=FUNDO, fg=MUTED, font=(FONTE, 11)).pack(
                          anchor="w", pady=(2, 10))
 
@@ -741,25 +969,43 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                 ).pack(side="left", padx=(0, 8))
 
             if aba == "Instalados":
-                programas = listar_programas()
-                caixa = cartao(corpo)
-                caixa.pack(fill="x")
-                tk.Label(caixa,
-                         text=f"Programas instalados — somente leitura "
-                              f"({len(programas)} encontrados)",
-                         bg=CARTAO, fg=DESTAQUE, font=(FONTE, 13, "bold"),
-                         wraplength=760, justify="left").pack(anchor="w", pady=(0, 8))
-                for programa in programas[:120]:
-                    tk.Label(caixa, text=f"- {programa.resumo()}", bg=CARTAO,
-                             fg=TEXTO, font=(FONTE, 11), wraplength=760,
-                             justify="left").pack(anchor="w", pady=2)
-                if len(programas) > 120:
+                # Leitura do registro pode demorar: roda em thread.
+                carregando = rotulo_carregando(
+                    corpo, "Listando programas instalados...")
+
+                def concluir_instalados(resultado) -> None:
+                    if meu_id != navegacao["id"]:
+                        return
+                    carregando.destroy()
+                    if isinstance(resultado, Exception):
+                        cartao_erro(corpo, "Não consegui listar os "
+                                           f"programas: {resultado}")
+                        return
+                    programas = resultado
+                    caixa = cartao(corpo)
+                    caixa.pack(fill="x", pady=(12, 0))
                     tk.Label(caixa,
-                             text=f"... e mais {len(programas) - 120}. "
-                                  "Lista completa pela CLI: python -m app programas",
-                             bg=CARTAO, fg=MUTED, font=(FONTE, 11),
-                             wraplength=760, justify="left").pack(anchor="w", pady=(8, 0))
-                janela.update_idletasks()
+                             text=f"Programas instalados — somente leitura "
+                                  f"({len(programas)} encontrados)",
+                             bg=CARTAO, fg=DESTAQUE, font=(FONTE, 13, "bold"),
+                             wraplength=760, justify="left").pack(
+                                 anchor="w", pady=(0, 8))
+                    for programa in programas[:120]:
+                        tk.Label(caixa, text=f"- {programa.resumo()}",
+                                 bg=CARTAO, fg=TEXTO, font=(FONTE, 11),
+                                 wraplength=760, justify="left").pack(
+                                     anchor="w", pady=2)
+                    if len(programas) > 120:
+                        tk.Label(caixa,
+                                 text=f"... e mais {len(programas) - 120}. "
+                                      "Lista completa pela CLI: python -m app programas",
+                                 bg=CARTAO, fg=MUTED, font=(FONTE, 11),
+                                 wraplength=760, justify="left").pack(
+                                     anchor="w", pady=(8, 0))
+                    janela.update_idletasks()
+
+                em_segundo_plano(lambda: listar_programas(),
+                                 concluir_instalados)
                 return
 
             if aba == "Revisar instalação":
@@ -772,7 +1018,7 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                 caixa = cartao(corpo)
                 caixa.pack(fill="x")
                 tk.Label(caixa, text="Revisão da instalação", bg=CARTAO,
-                         fg=DESTAQUE, font=(FONTE, 13, "bold")).pack(
+                         fg=DESTAQUE, font=(FONTE, 14, "bold")).pack(
                              anchor="w", pady=(0, 8))
                 if not selecionados:
                     tk.Label(caixa,
@@ -787,10 +1033,58 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                     tk.Label(caixa, text=linha_revisao, bg=CARTAO, fg=TEXTO,
                              font=(FONTE, 11), wraplength=760,
                              justify="left").pack(anchor="w", pady=2)
-                tk.Button(caixa, text="Instalar selecionados — entra na próxima etapa",
-                          relief="flat", state="disabled", bg=TRILHA, fg=MUTED,
-                          disabledforeground=MUTED, font=(FONTE, 11, "bold"),
-                          padx=14, pady=9).pack(anchor="w", pady=(12, 0))
+
+                instalaveis = [i for i in selecionados if i.winget_id]
+                so_site = [i for i in selecionados if not i.winget_id]
+                if so_site:
+                    tk.Label(
+                        caixa,
+                        text="Sem instalação por aqui (baixar no site "
+                             "oficial): " + ", ".join(i.nome for i in so_site),
+                        bg=CARTAO, fg=MUTED, font=(FONTE, 10),
+                        wraplength=760, justify="left").pack(
+                            anchor="w", pady=(8, 0))
+                area_instalacao = tk.Frame(caixa, bg=CARTAO)
+                area_instalacao.pack(fill="x", pady=(12, 0))
+                if not instalaveis:
+                    tk.Button(area_instalacao, text="Instalar selecionados",
+                              relief="flat", state="disabled", bg=TRILHA,
+                              fg=MUTED, disabledforeground=MUTED,
+                              font=(FONTE, 11, "bold"), padx=14,
+                              pady=9).pack(anchor="w")
+                    tk.Label(area_instalacao,
+                             text="Nenhum programa com winget selecionado.",
+                             bg=CARTAO, fg=MUTED, font=(FONTE, 10)).pack(
+                                 anchor="w", pady=(6, 0))
+                elif not no_windows():
+                    tk.Button(area_instalacao, text="Instalar selecionados",
+                              relief="flat", state="disabled", bg=TRILHA,
+                              fg=MUTED, disabledforeground=MUTED,
+                              font=(FONTE, 11, "bold"), padx=14,
+                              pady=9).pack(anchor="w")
+                    tk.Label(area_instalacao,
+                             text="Instalação disponível só no Windows "
+                                  "(este PC não está no Windows).",
+                             bg=CARTAO, fg=MUTED, font=(FONTE, 10)).pack(
+                                 anchor="w", pady=(6, 0))
+                elif not winget_disponivel():
+                    tk.Button(area_instalacao, text="Instalar selecionados",
+                              relief="flat", state="disabled", bg=TRILHA,
+                              fg=MUTED, disabledforeground=MUTED,
+                              font=(FONTE, 11, "bold"), padx=14,
+                              pady=9).pack(anchor="w")
+                    tk.Label(area_instalacao,
+                             text="Não encontrei o winget neste PC. Ele "
+                                  "vem com o Windows 11 (App Installer).",
+                             bg=CARTAO, fg=MUTED, font=(FONTE, 10)).pack(
+                                 anchor="w", pady=(6, 0))
+                else:
+                    botao_degrade(
+                        area_instalacao,
+                        f"⬇️ Instalar selecionados ({len(instalaveis)})",
+                        lambda: confirmar_instalacao(instalaveis,
+                                                      area_instalacao),
+                        CARTAO).pack(anchor="w")
                 janela.update_idletasks()
                 return
 
@@ -819,6 +1113,75 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                          fg=MUTED, font=(FONTE, 10), wraplength=720,
                          justify="left").pack(anchor="w")
             janela.update_idletasks()
+
+        def confirmar_instalacao(instalaveis, area) -> None:
+            """Confirmação explícita -> instala um por vez, com progresso."""
+            from tkinter import messagebox
+
+            lista = "\n".join(
+                f"- {item.nome}\n    {item.comando_winget()}"
+                for item in instalaveis)
+            if not messagebox.askyesno(
+                    "Confirmar instalação",
+                    "Vou instalar estes programas, um por vez, com o "
+                    f"winget:\n\n{lista}\n\n"
+                    "O resultado de cada um aparece aqui na tela, e cada "
+                    "instalação fica registrada na Central Desfazer "
+                    "(Recuperação) para desinstalar quando quiser.\n\n"
+                    "Instalar agora?",
+                    parent=janela):
+                return
+            for filho in area.winfo_children():
+                filho.destroy()
+            tk.Label(area, text="Instalando... não feche o Hub agora.",
+                     bg=CARTAO, fg=DESTAQUE, font=(FONTE, 12, "bold")).pack(
+                         anchor="w", pady=(0, 6))
+            linhas_area = tk.Frame(area, bg=CARTAO)
+            linhas_area.pack(fill="x")
+
+            def progresso(resultado) -> None:
+                def desenhar() -> None:
+                    tk.Label(linhas_area, text=resultado.resumo(),
+                             bg=CARTAO, fg=TEXTO, font=(FONTE, 11),
+                             wraplength=720, justify="left").pack(
+                                 anchor="w", pady=2)
+                janela.after(0, desenhar)
+
+            def concluir(resultado) -> None:
+                if isinstance(resultado, Exception):
+                    tk.Label(linhas_area,
+                             text=f"A instalação falhou: {resultado}",
+                             bg=CARTAO, fg=TEXTO, font=(FONTE, 11),
+                             wraplength=720, justify="left").pack(
+                                 anchor="w", pady=(8, 0))
+                    return
+                central = CentralDesfazer(ARQUIVO_DESFAZER)
+                for item in instalaveis:
+                    correspondente = next(
+                        (r for r in resultado if r.winget_id == item.winget_id),
+                        None)
+                    if correspondente is not None and correspondente.sucesso:
+                        registro = central.registrar(
+                            f"Instalação: {item.nome}",
+                            f"Instalado com o comando: "
+                            f"{item.comando_winget()}",
+                            "não instalado", "instalado",
+                            comando_desfazer=" ".join(
+                                item.comando_desinstalar_args() or []))
+                        central.marcar_aplicado(registro.id)
+                ok = sum(1 for r in resultado if r.sucesso)
+                tk.Label(linhas_area,
+                         text=f"Resumo: {ok} de {len(resultado)} "
+                              "programa(s) instalado(s). Os instalados "
+                              "estão na Recuperação (Central Desfazer) "
+                              "para desinstalar quando quiser.",
+                         bg=CARTAO, fg=DESTAQUE, font=(FONTE, 11, "bold"),
+                         wraplength=720, justify="left").pack(
+                             anchor="w", pady=(10, 0))
+
+            em_segundo_plano(
+                lambda: instalar_programas(instalaveis, progresso=progresso),
+                concluir)
 
         def mostrar_configuracoes() -> None:
             """Configurações: avisos planejados, atualização, tema e sobre."""
@@ -883,48 +1246,173 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                              justify="left").pack(anchor="w", pady=2)
             janela.update_idletasks()
 
-        def texto_diagnosticos() -> str:
-            mostrar_texto("Diagnósticos",
-                          "Medindo Rota do Jogo e benchmark leve...\n"
-                          "Sem alterar sua rede nem arquivos.")
-            janela.update()
-            resultados = medir_rota()
-            melhor = melhor_alvo(resultados)
-            benchmark = executar_benchmark()
-            historico = HistoricoBenchmark(ARQUIVO_BENCHMARK)
-            historico.adicionar(benchmark)
-            linhas = ["Diagnósticos", "", "Rota do Jogo — fase 1"]
-            linhas += [resultado.resumo() for resultado in resultados]
-            if melhor:
-                linhas.append(f"Melhor resposta medida: {melhor.alvo} ({melhor.media_ms} ms)")
-            linhas += ["", benchmark.resumo(), historico.comparacao()]
-            return "\n".join(linhas)
+        def mostrar_diagnosticos() -> None:
+            """Diagnósticos: ping e benchmark medem em thread."""
+            marcar_menu("Diagnósticos")
+            limpar_corpo()
+            meu_id = navegacao["id"]
+            rotulo_carregando(
+                corpo, "Medindo Rota do Jogo e benchmark leve...")
+            tk.Label(corpo, text="Sem alterar sua rede nem arquivos.",
+                     bg=FUNDO, fg=MUTED, font=(FONTE, 10, "italic")).pack(
+                         anchor="w", pady=(8, 0))
 
-        def texto_recuperacao() -> str:
+            def trabalho() -> str:
+                resultados = medir_rota()
+                melhor = melhor_alvo(resultados)
+                benchmark = executar_benchmark()
+                historico = HistoricoBenchmark(ARQUIVO_BENCHMARK)
+                historico.adicionar(benchmark)
+                linhas = ["Diagnósticos", "", "Rota do Jogo — fase 1"]
+                linhas += [resultado.resumo() for resultado in resultados]
+                if melhor:
+                    linhas.append(
+                        f"Melhor resposta medida: {melhor.alvo} "
+                        f"({melhor.media_ms} ms)")
+                linhas += ["", benchmark.resumo(), historico.comparacao()]
+                return "\n".join(linhas)
+
+            def concluir(resultado) -> None:
+                if meu_id != navegacao["id"]:
+                    return
+                if isinstance(resultado, Exception):
+                    mostrar_texto("Diagnósticos",
+                                  f"Não consegui medir agora: {resultado}")
+                    return
+                mostrar_texto("Diagnósticos", resultado)
+
+            em_segundo_plano(trabalho, concluir)
+
+        def mostrar_recuperacao() -> None:
+            """Recuperação: Central Desfazer com desfazer de verdade."""
+            from tkinter import messagebox
+
+            marcar_menu("Recuperação")
+            limpar_corpo()
             central = CentralDesfazer(ARQUIVO_DESFAZER)
-            linhas = [
-                "Recuperação — Central Desfazer",
-                "",
-                "Ponto de restauração: planejado antes de ajuste sério; nesta versão ele ainda não é criado.",
-                "Regra: valor original guardado, desfazer item a item, arquivo só para a Lixeira.",
-                "",
-            ]
+
+            caixa = cartao(corpo)
+            caixa.pack(fill="x", pady=(0, 12))
+            tk.Label(caixa, text="Central Desfazer", bg=CARTAO, fg=DESTAQUE,
+                     font=(FONTE, 14, "bold")).pack(anchor="w", pady=(0, 6))
+            tk.Label(caixa,
+                     text="Ponto de restauração: planejado antes de ajuste "
+                          "sério; nesta versão ele ainda não é criado.\n"
+                          "Regra: valor original guardado e desfazer item "
+                          "a item. Instalações feitas pelo Hub podem ser "
+                          "desfeitas aqui (winget uninstall, com "
+                          "confirmação). Limpeza de temporários é só "
+                          "histórico: arquivo apagado não volta.",
+                     bg=CARTAO, fg=TEXTO, font=(FONTE, 11), wraplength=760,
+                     justify="left").pack(anchor="w")
             if not central.registros:
-                linhas.append("Central Desfazer vazia: nenhum ajuste aplicado pelo app ainda.")
-            else:
-                linhas += [
-                    f"[{r.estado}] {r.id} {r.nome}: {r.valor_original} -> {r.valor_novo}"
-                    for r in central.registros
-                ]
-            return "\n".join(linhas)
+                tk.Label(corpo,
+                         text="Central Desfazer vazia: nada aplicado "
+                              "pelo app ainda.",
+                         bg=FUNDO, fg=MUTED, font=(FONTE, 11)).pack(
+                             anchor="w")
+                return
+            for registro in central.registros:
+                caixa_r = cartao(corpo)
+                caixa_r.pack(fill="x", pady=(0, 10))
+                linha = tk.Frame(caixa_r, bg=CARTAO)
+                linha.pack(fill="x", pady=(0, 4))
+                selo(linha, registro.estado)
+                tk.Label(linha, text=f"  {registro.nome}", bg=CARTAO,
+                         fg=TEXTO, font=(FONTE, 12, "bold")).pack(side="left")
+                tk.Label(caixa_r,
+                         text=f"{registro.valor_original} -> "
+                              f"{registro.valor_novo}",
+                         bg=CARTAO, fg=MUTED, font=(FONTE, 10),
+                         wraplength=720, justify="left").pack(anchor="w")
+                if registro.descricao:
+                    tk.Label(caixa_r, text=registro.descricao, bg=CARTAO,
+                             fg=MUTED, font=(FONTE, 10), wraplength=720,
+                             justify="left").pack(anchor="w", pady=(2, 0))
+                if (registro.comando_desfazer
+                        and registro.estado == "aplicado"):
+                    status_r = tk.Label(caixa_r, text="", bg=CARTAO, fg=AZUL,
+                                        font=(FONTE, 10, "bold"))
+                    status_r.pack(anchor="w", pady=(6, 4))
+                    botao_degrade(
+                        caixa_r, "↩️ Desfazer (desinstalar)",
+                        lambda r=registro, s=status_r: desfazer_registro(r, s),
+                        CARTAO).pack(anchor="w")
+                elif not registro.desfazivel:
+                    tk.Label(caixa_r,
+                             text="Histórico informativo: não dá para "
+                                  "desfazer (arquivos apagados não voltam).",
+                             bg=CARTAO, fg=MUTED, font=(FONTE, 10, "italic"),
+                             wraplength=720, justify="left").pack(
+                                 anchor="w", pady=(6, 0))
+            janela.update_idletasks()
+
+            def desfazer_registro(registro, status_r) -> None:
+                winget_id = extrair_id_winget(registro.comando_desfazer)
+                if not winget_id:
+                    messagebox.showwarning(
+                        "Desfazer",
+                        "Não encontrei o ID do programa neste registro.",
+                        parent=janela)
+                    return
+                if not messagebox.askyesno(
+                        "Confirmar desfazer",
+                        f"Vou desinstalar {registro.nome} com o comando:\n\n"
+                        f"{registro.comando_desfazer}\n\nDesinstalar agora?",
+                        parent=janela):
+                    return
+                status_r.configure(text="Desinstalando...")
+
+                def concluir(resultado) -> None:
+                    if isinstance(resultado, Exception):
+                        status_r.configure(
+                            text=f"Não consegui desinstalar: {resultado}")
+                        return
+                    if resultado.sucesso:
+                        CentralDesfazer(ARQUIVO_DESFAZER).marcar_desfeito(
+                            registro.id)
+                        mostrar_recuperacao()
+                    else:
+                        detalhe = (f" (código {resultado.codigo})"
+                                   if resultado.codigo is not None else "")
+                        status_r.configure(
+                            text=f"Não desinstalou{detalhe}. "
+                                 f"{resultado.detalhe}")
+
+                em_segundo_plano(
+                    lambda: desinstalar_por_id(
+                        winget_id, nome=registro.nome),
+                    concluir)
 
         def mostrar_meu_pc(aba: str = "Visão geral") -> None:
-            """Meu PC em cartões ricos somente leitura (padrões genéricos)."""
+            """Meu PC: a leitura pesada roda em thread (Etapa 2)."""
             marcar_menu("Meu PC")
             limpar_corpo()
-            info = info_detalhada()
-            resumo = resumo_meu_pc(info)
+            meu_id = navegacao["id"]
+            rotulo_carregando(corpo, "Lendo os componentes do PC...")
 
+            def trabalho():
+                info = info_detalhada()
+                resumo = resumo_meu_pc(info)
+                agora = (desempenho_agora()
+                         if aba == "Desempenho agora" else None)
+                return info, resumo, agora
+
+            def concluir(resultado) -> None:
+                if meu_id != navegacao["id"]:
+                    return
+                limpar_corpo()
+                if isinstance(resultado, Exception):
+                    cartao_erro(corpo, "Não consegui ler o PC agora: "
+                                       f"{resultado}")
+                    return
+                info, resumo, agora = resultado
+                _meu_pc_conteudo(aba, info, resumo, agora)
+
+            em_segundo_plano(trabalho, concluir)
+
+        def _meu_pc_conteudo(aba, info, resumo, agora) -> None:
+            """Cartões ricos do Meu PC, somente leitura."""
             cab = tk.Frame(corpo, bg=FUNDO)
             cab.pack(fill="x", pady=(2, 10))
             tk.Label(cab, text="Componentes e sistema desta máquina, sem dados pessoais.",
@@ -988,7 +1476,6 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                 return caixa
 
             if aba == "Desempenho agora":
-                agora = desempenho_agora()
                 grade = tk.Frame(corpo, bg=FUNDO)
                 grade.pack(fill="x")
                 cpu = agora.get("cpu_percentual")
@@ -1063,9 +1550,6 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
 
         acoes = {
             "Pós-formatação": texto_pos_formatacao,
-            "Otimizar": texto_otimizar,
-            "Diagnósticos": texto_diagnosticos,
-            "Recuperação": texto_recuperacao,
         }
 
         # Ícones limpos, sem quadradinho atrás: glifo próprio em PNG
@@ -1078,6 +1562,12 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                 comando = mostrar_meu_pc
             elif secao == "Programas":
                 comando = mostrar_programas
+            elif secao == "Otimizar":
+                comando = mostrar_otimizar
+            elif secao == "Diagnósticos":
+                comando = mostrar_diagnosticos
+            elif secao == "Recuperação":
+                comando = mostrar_recuperacao
             elif secao == "Configurações":
                 comando = mostrar_configuracoes
             else:

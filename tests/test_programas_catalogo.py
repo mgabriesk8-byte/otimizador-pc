@@ -54,7 +54,26 @@ class TestCatalogoProgramas(unittest.TestCase):
         linhas = plano_revisao(selecionados)
         texto = "\n".join(linhas)
         self.assertIn("winget install --id", texto)
-        self.assertIn("Nada será instalado nesta etapa", texto)
+        # Etapa 2: instalar existe, mas só com confirmação na tela.
+        self.assertIn("só acontece quando você confirmar", texto)
+
+    def test_comandos_winget_args(self):
+        item = programas_da_categoria("Compactadores")[0]  # 7-Zip
+        args = item.comando_instalar_args()
+        self.assertEqual(
+            args,
+            ["winget", "install", "--id", "7zip.7zip", "-e",
+             "--accept-source-agreements", "--accept-package-agreements"])
+        desinstalar = item.comando_desinstalar_args()
+        self.assertEqual(desinstalar[:4],
+                         ["winget", "uninstall", "--id", "7zip.7zip"])
+        self.assertEqual(item.comando_winget(), " ".join(args))
+
+    def test_item_site_oficial_sem_args(self):
+        item = [i for i in programas_da_categoria("Compactadores")
+                if i.winget_id is None][0]
+        self.assertIsNone(item.comando_instalar_args())
+        self.assertIsNone(item.comando_desinstalar_args())
 
     def test_plano_revisao_item_site_oficial(self):
         selecionados = [i for i in programas_da_categoria("Compactadores")

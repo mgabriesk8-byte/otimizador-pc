@@ -1,8 +1,10 @@
 """Mira Certa Hub — otimizador de PC seguro e reversível.
 
-Primeira versão funcional: somente leitura. Analisar -> mostrar ->
-confirmar -> aplicar é a regra do produto; nesta etapa nada é aplicado.
+Analisar -> mostrar -> confirmar -> aplicar é a regra do produto.
+Desde a Etapa 2 (v1.1) o app aplica de verdade, com confirmação:
+instala programas via winget (registrado na Central Desfazer) e
+limpa temporários seguros (histórico informativo, não desfazível).
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __all__ = ["__version__"]

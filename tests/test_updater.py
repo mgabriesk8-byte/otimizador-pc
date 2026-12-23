@@ -79,6 +79,74 @@ class TestVerificacao(unittest.TestCase):
         self.assertEqual(resultado.estado, "atualizado")
 
 
+class TestCanalPadrao(unittest.TestCase):
+    """Etapa 2: canal padrão = manifesto das releases do GitHub."""
+
+    URL_ESPERADA = (
+        "https://github.com/mgabriesk8-byte/otimizador-pc"
+        "/releases/latest/download/update-manifest.json")
+
+    def test_url_padrao_configurada(self):
+        self.assertEqual(updater.URL_MANIFESTO_PADRAO, self.URL_ESPERADA)
+
+    def test_padrao_quando_sem_override(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.dict("os.environ", {}, clear=True), \
+                mock.patch.object(updater, "ARQUIVO_CONFIG",
+                                  Path(tmp) / "update.json"):
+            self.assertEqual(updater.url_manifesto_configurada(),
+                             self.URL_ESPERADA)
+
+    def test_ambiente_tem_prioridade(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.dict(
+                    "os.environ",
+                    {updater.VARIAVEL_AMBIENTE: "https://env.exemplo/m.json"}), \
+                mock.patch.object(updater, "ARQUIVO_CONFIG",
+                                  Path(tmp) / "update.json"):
+            self.assertEqual(updater.url_manifesto_configurada(),
+                             "https://env.exemplo/m.json")
+
+    def test_arquivo_config_tem_prioridade_sobre_padrao(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / "update.json"
+            config.write_text(
+                json.dumps({"manifest_url": "https://cfg.exemplo/m.json"}),
+                encoding="utf-8")
+            with mock.patch.dict("os.environ", {}, clear=True), \
+                    mock.patch.object(updater, "ARQUIVO_CONFIG", config):
+                self.assertEqual(updater.url_manifesto_configurada(),
+                                 "https://cfg.exemplo/m.json")
+
+    def test_manifesto_no_formato_do_workflow(self):
+        # Formato exato que o release-windows.yml gera e anexa à release.
+        dados = {
+            "version": "1.1.0",
+            "download_url": (
+                "https://github.com/mgabriesk8-byte/otimizador-pc"
+                "/releases/download/v1.1.0/MiraCertaHub.exe"),
+            "sha256": hashlib.sha256(b"exe").hexdigest(),
+            "notes": "Mira Certa Hub 1.1.0",
+            "published_at": "2026-12-23",
+        }
+        manifesto = Manifesto.de_dict(dados)
+        self.assertEqual(manifesto.versao, "1.1.0")
+        self.assertTrue(
+            manifesto.url_download.endswith("MiraCertaHub.exe"))
+        self.assertEqual(manifesto.notas, "Mira Certa Hub 1.1.0")
+        self.assertEqual(manifesto.publicado_em, "2026-12-23")
+        bruto = json.dumps(dados).encode()
+        with mock.patch.object(updater, "_baixar_bytes", return_value=bruto):
+            resultado = verificar_atualizacao(
+                updater.URL_MANIFESTO_PADRAO, versao_atual="1.0.0")
+        self.assertEqual(resultado.estado, "disponivel")
+        with mock.patch.object(updater, "_baixar_bytes", return_value=bruto):
+            resultado = verificar_atualizacao(
+                updater.URL_MANIFESTO_PADRAO, versao_atual="1.1.0")
+        self.assertEqual(resultado.estado, "atualizado")
+        self.assertIn("versão mais recente", resultado.mensagem)
+
+
 class TestDownload(unittest.TestCase):
     def test_baixa_e_confere_hash(self):
         conteudo = b"exe-fake"
