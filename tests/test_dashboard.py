@@ -145,10 +145,10 @@ class TestVisualV06(unittest.TestCase):
         solido = medidor_png_b64(96, "#2563eb")
         self.assertNotEqual(degrade, solido)
 
-    def test_versao_06(self):
+    def test_versao_10(self):
         from app import __version__
 
-        self.assertEqual(__version__, "0.9.0")
+        self.assertEqual(__version__, "1.0.0")
 
     def test_botao_degrade_png_transparente(self):
         import base64

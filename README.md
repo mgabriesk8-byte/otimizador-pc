@@ -24,11 +24,12 @@ Plano completo em [docs/plano-mira-certa-hub.md](docs/plano-mira-certa-hub.md) e
 
 Detalhes em [docs/roteiro-mvp.md](docs/roteiro-mvp.md).
 
-## Como rodar o Mira Certa Hub (v0.9, somente leitura)
+## Como rodar o Mira Certa Hub (v1.0 Etapa 1, somente leitura)
 
 Requer Python 3.10+ e nenhuma dependência externa. Na pasta do projeto:
 
 ```bash
+python -m app gui            # interface gráfica (estrutura nova v1.0)
 python -m app saude          # nota de saúde e itens de atenção
 python -m app meu-pc         # resumo do hardware, sem dados pessoais
 python -m app rota           # Rota do Jogo: ping/jitter/perda (alvos configuráveis)
@@ -41,13 +42,29 @@ python -m app recuperacao    # Central Desfazer e ponto de restauração planeja
 python -m app desfazer       # Central Desfazer
 python -m app sobre          # Mira Certa Tech e links oficiais
 python -m app atualizar      # verificar atualização (manifesto público)
-python -m app gui            # dashboard, tema claro/escuro no cabeçalho
 python -m unittest discover -s tests   # testes automatizados
 ```
 
-Nesta versão **nada é aplicado**: analisar → mostrar → confirmar → aplicar
-é a regra, e a etapa de aplicar entra depois, ajuste a ajuste, sempre com
-valor original guardado na Central Desfazer.
+### Estrutura da interface (v1.0 Etapa 1)
+
+Menu lateral claro (roxinho claro + branco), Teczinho no topo e card
+da Mira Certa Tech no rodapé do menu, com as seções nesta ordem:
+**Início** (nota de saúde, Analisar PC, Meu computador resumido e
+acessos rápidos), **Pós-formatação** (assistente de 7 etapas descrito;
+execução em etapa futura), **Programas** (catálogo por categorias —
+Web, Compactadores, Games, Básicos, Desenvolvedor — com revisão dos
+comandos winget; aba Instalados com a lista somente leitura),
+**Otimizar**, **Meu PC**, **Diagnósticos**, **Recuperação** (Central
+Desfazer) e **Configurações** (avisos planejados, verificar
+atualização, tema claro/escuro e Sobre). Detalhes em
+[docs/etapa-1-estrutura.md](docs/etapa-1-estrutura.md).
+
+Nesta versão **nada é aplicado nem instalado**: analisar → mostrar →
+confirmar → aplicar é a regra, e a etapa de aplicar entra depois,
+ajuste a ajuste, sempre com valor original guardado na Central
+Desfazer. Em Programas, a tela de revisão mostra os comandos winget
+exatos que seriam executados — o botão de instalar fica desabilitado
+até a próxima etapa.
 
 ## Como rodar o diagnóstico (somente leitura)
 
@@ -59,7 +76,13 @@ O script **não altera nenhuma configuração** — só lê informações da má
 
 ## Status
 
-**v0.9 funcional (somente leitura)**: base do executável Windows
+**v1.0 Etapa 1 (somente leitura)**: nova estrutura visual com menu
+lateral claro, Teczinho no topo, card Mira Certa Tech no rodapé do
+menu e Programas por categorias com revisão de comandos winget (sem
+instalar). 56 testes automatizados passando e GUI conferida seção a
+seção. Detalhes em [docs/etapa-1-estrutura.md](docs/etapa-1-estrutura.md).
+
+Histórico — **v0.9 funcional (somente leitura)**: base do executável Windows
 (PyInstaller em modo janela, ícone do Teczinho, script
 `scripts/build-windows.ps1` e workflow de release no GitHub
 Actions) e botão **Verificar atualização** com manifesto público,

@@ -1,11 +1,16 @@
-"""Interface gráfica Tkinter do Mira Certa Hub v0.9.
+"""Interface gráfica Tkinter do Mira Certa Hub v1.0 (Etapa 1).
 
-Visual original da Mira Certa Tech, no espírito da página: cabeçalho
-branco com o Teczinho nítido e sem arco em volta, fundo claro,
-cartões brancos, roxo Mira Certa e azul de ação em degradê próprio
-(amarelo só como destaque pontual). Medidor de saúde em azul degradê
-renderizado com cobertura antisserrilhada. Somente leitura/análise: nenhum botão aplica ajuste,
-apaga arquivo ou instala programa.
+Estrutura nova aprovada pelo Marcos em 23/12/2026, na mesma ordem de
+seções da referência de funções: Início, Pós-formatação, Programas,
+Otimizar, Meu PC, Diagnósticos, Recuperação e Configurações. Código,
+textos, ícones e marca são próprios da Mira Certa Tech.
+
+Identidade v1.0: menu lateral claro (roxinho claro + branco) com o
+Teczinho no topo e o card da Mira Certa Tech no rodapé do menu; fundo
+claro e cartões brancos. Tema escuro continua disponível nas
+Configurações. Somente leitura/análise: nenhum botão aplica ajuste,
+apaga arquivo ou instala programa — Programas só monta a revisão dos
+comandos que seriam executados numa etapa futura.
 """
 
 from __future__ import annotations
@@ -35,6 +40,11 @@ from .assets import TECZINHO_PNG_B64, TECZINHO_TAMANHO
 from .dashboard import cor_estado, montar_dashboard
 from .icons import icone_png_b64
 from .links import ASSINATURA, LINKS, MASCOTE, NOME_APP, texto_sobre
+from .programas_catalogo import (
+    categorias as categorias_programas,
+    plano_revisao,
+    programas_da_categoria,
+)
 from .network import medir_rota
 from .updater import (
     ErroAtualizacao,
@@ -62,12 +72,15 @@ AZUL_ATIVO = "#7dd3fc"    # ícone/texto ativo no menu roxo
 # sem copiar visual, textos ou assets de outro programa.
 TEMAS = {
     "claro": {
-        "FUNDO": "#f4f1fa", "MENU": "#2b1650", "CARTAO": "#ffffff",
-        "BORDA": "#e3dcf5", "TEXTO": "#241a33", "TEXTO_MENU": "#f5f1ff",
-        "MUTED": "#6f6390", "ROXO_BOTAO": "#4a2b8f", "TRILHA": "#e7e0f7",
+        # v1.0: menu lateral claro — roxinho claro com branco e texto
+        # roxo escuro (identidade aprovada pelo Marcos em 23/12/2026).
+        "FUNDO": "#f4f1fa", "MENU": "#e9e1fb", "CARTAO": "#ffffff",
+        "BORDA": "#ddd2f7", "TEXTO": "#241a33", "TEXTO_MENU": "#2b1650",
+        "MUTED": "#6f6390", "ROXO_BOTAO": "#ddd0fa", "TRILHA": "#e7e0f7",
         "CABECALHO": "#ffffff", "CAB_TEXTO": "#2b1650",
-        "DESTAQUE": "#2b1650", "MENU_ATIVO": "#3d2270",
-        "MENU_HOVER": "#35205e", "ICONE_MENU": "#c9b8f5",
+        "DESTAQUE": "#2b1650", "MENU_ATIVO": "#ffffff",
+        "MENU_HOVER": "#f1eafd", "ICONE_MENU": "#4a2b8f",
+        "ICONE_ATIVO": "#2563eb", "CARD_MENU": "#ffffff",
     },
     "escuro": {
         "FUNDO": "#17121f", "MENU": "#201631", "CARTAO": "#241a33",
@@ -76,6 +89,7 @@ TEMAS = {
         "CABECALHO": "#201631", "CAB_TEXTO": "#ffffff",
         "DESTAQUE": "#7dd3fc", "MENU_ATIVO": "#33204f",
         "MENU_HOVER": "#2a1b42", "ICONE_MENU": "#b8a9d9",
+        "ICONE_ATIVO": "#7dd3fc", "CARD_MENU": "#2b1d47",
     },
 }
 
@@ -95,14 +109,16 @@ DESTAQUE = TEMAS["claro"]["DESTAQUE"]
 MENU_ATIVO = TEMAS["claro"]["MENU_ATIVO"]
 MENU_HOVER = TEMAS["claro"]["MENU_HOVER"]
 ICONE_MENU = TEMAS["claro"]["ICONE_MENU"]
+ICONE_ATIVO = TEMAS["claro"]["ICONE_ATIVO"]
+CARD_MENU = TEMAS["claro"]["CARD_MENU"]
 
 PASTA_APP = Path.home() / ".mira-certa-hub"
 ARQUIVO_DESFAZER = PASTA_APP / "central-desfazer.json"
 ARQUIVO_BENCHMARK = PASTA_APP / "historico-benchmark.json"
 
 SECOES = [
-    "Início", "Modo Jogo", "Otimizar", "Meu PC",
-    "Programas", "Diagnósticos", "Recuperação", "Sobre",
+    "Início", "Pós-formatação", "Programas", "Otimizar", "Meu PC",
+    "Diagnósticos", "Recuperação", "Configurações",
 ]
 
 FONTE = "Segoe UI"
@@ -250,7 +266,7 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
     def montar(tema: str = "claro") -> None:
         global FUNDO, MENU, CARTAO, BORDA, TEXTO, TEXTO_MENU, MUTED
         global ROXO_BOTAO, TRILHA, CABECALHO, CAB_TEXTO, DESTAQUE
-        global MENU_ATIVO, MENU_HOVER, ICONE_MENU
+        global MENU_ATIVO, MENU_HOVER, ICONE_MENU, ICONE_ATIVO, CARD_MENU
         paleta = TEMAS[tema]
         FUNDO, MENU, CARTAO = paleta["FUNDO"], paleta["MENU"], paleta["CARTAO"]
         BORDA, TEXTO = paleta["BORDA"], paleta["TEXTO"]
@@ -260,6 +276,7 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
         DESTAQUE = paleta["DESTAQUE"]
         MENU_ATIVO, MENU_HOVER = paleta["MENU_ATIVO"], paleta["MENU_HOVER"]
         ICONE_MENU = paleta["ICONE_MENU"]
+        ICONE_ATIVO, CARD_MENU = paleta["ICONE_ATIVO"], paleta["CARD_MENU"]
         janela.configure(bg=FUNDO)
         for filho in janela.winfo_children():
             filho.destroy()
@@ -303,44 +320,8 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             tela.bind("<Leave>", lambda _e: desenhar())
             return tela
 
-        # --- cabeçalho branco com o Teczinho ----------------------------------
-        cabecalho = tk.Frame(janela, bg=CABECALHO, height=140,
-                             highlightbackground=BORDA, highlightthickness=1)
-        cabecalho.pack(side="top", fill="x")
-        cabecalho.pack_propagate(False)
-        # Teczinho sem arco: PNG gerado no tamanho exato de exibição
-        # a partir da arte 1600x1600 da página, sem subsample do
-        # Tkinter (era isso que deixava o bonequinho sem qualidade).
-        try:
-            mascote_img = tk.PhotoImage(data=TECZINHO_PNG_B64)
-            janela._mascote_img = mascote_img  # segura a referência
-            tk.Label(cabecalho, image=mascote_img, bg=CABECALHO,
-                     width=TECZINHO_TAMANHO, height=TECZINHO_TAMANHO,
-                     highlightthickness=0, bd=0).pack(
-                         side="left", padx=(18, 16), pady=8)
-        except Exception:
-            tk.Label(cabecalho, text="💀", bg=CABECALHO, fg=CAB_TEXTO,
-                     font=(FONTE, 44), width=3).pack(
-                         side="left", padx=(18, 16), pady=8)
-        titulos = tk.Frame(cabecalho, bg=CABECALHO)
-        titulos.pack(side="left", padx=(4, 0), pady=28)
-        tk.Label(titulos, text=NOME_APP, bg=CABECALHO, fg=CAB_TEXTO,
-                 font=(FONTE, 27, "bold")).pack(anchor="w")
-        tk.Label(titulos, text=f"{MASCOTE} cuida do seu PC · Indicação sem erro",
-                 bg=CABECALHO, fg=MUTED, font=(FONTE, 11)).pack(anchor="w")
-        atalhos = tk.Frame(cabecalho, bg=CABECALHO)
-        atalhos.pack(side="right", padx=18, pady=50)
-        botao_degrade(atalhos,
-                      "🌙 Tema escuro" if tema == "claro" else "☀️ Tema claro",
-                      lambda: montar("escuro" if tema == "claro" else "claro"),
-                      CABECALHO, "#4a2b8f", "#7c3aed").pack(side="left", padx=(8, 0))
-        for rotulo, chave in [("Página de ofertas", "pagina"),
-                              ("Instagram", "instagram"),
-                              ("Grupo de ofertas", "grupo_ofertas")]:
-            botao_degrade(atalhos, rotulo,
-                          lambda c=chave: webbrowser.open(LINKS[c]),
-                          CABECALHO).pack(side="left", padx=(8, 0))
-
+        # v1.0: sem cabeçalho superior — o Teczinho e o nome do app
+        # moram no topo do menu lateral (estrutura nova).
         principal = tk.Frame(janela, bg=FUNDO)
         principal.pack(side="top", fill="both", expand=True)
 
@@ -367,8 +348,24 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
 
         menu_tela.bind("<Configure>", desenhar_fundo_menu)
 
-        tk.Label(menu, text="MENU", bg=MENU, fg="#c9b8f5",
-                 font=(FONTE, 10, "bold")).pack(anchor="w", padx=16, pady=(18, 8))
+        # --- topo do menu: Teczinho + nome do app -------------------------
+        # Teczinho sem arco: PNG no tamanho exato de exibição, gerado
+        # da arte 1600x1600 da página (sem subsample do Tkinter).
+        topo_menu = tk.Frame(menu, bg=MENU)
+        topo_menu.pack(fill="x", pady=(16, 4))
+        try:
+            mascote_img = tk.PhotoImage(data=TECZINHO_PNG_B64)
+            janela._mascote_img = mascote_img  # segura a referência
+            tk.Label(topo_menu, image=mascote_img, bg=MENU,
+                     width=TECZINHO_TAMANHO, height=TECZINHO_TAMANHO,
+                     highlightthickness=0, bd=0).pack(pady=(0, 2))
+        except Exception:
+            tk.Label(topo_menu, text="💀", bg=MENU, fg=TEXTO_MENU,
+                     font=(FONTE, 40)).pack(pady=(0, 2))
+        tk.Label(topo_menu, text=NOME_APP, bg=MENU, fg=TEXTO_MENU,
+                 font=(FONTE, 16, "bold")).pack()
+        tk.Label(topo_menu, text=f"{MASCOTE} cuida do seu PC",
+                 bg=MENU, fg=MUTED, font=(FONTE, 9)).pack(pady=(0, 8))
 
         # --- área de conteúdo rolável ----------------------------------------
         conteudo = tk.Frame(principal, bg=FUNDO)
@@ -415,10 +412,10 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                 fundo = MENU_ATIVO if ativo else (
                     MENU_HOVER if item["hover"] else MENU)
                 item["linha"].configure(bg=fundo)
-                item["indicador"].configure(bg=AZUL_ATIVO if ativo else fundo)
+                item["indicador"].configure(bg=ICONE_ATIVO if ativo else fundo)
                 item["icone"].configure(bg=fundo, image=item["img_ativo" if ativo else "img"])
                 item["texto"].configure(
-                    bg=fundo, fg=AZUL_ATIVO if ativo else TEXTO_MENU,
+                    bg=fundo, fg=ICONE_ATIVO if ativo else TEXTO_MENU,
                     font=(FONTE, 12, "bold" if ativo else "normal"))
 
         def marcar_menu(secao: str) -> None:
@@ -434,7 +431,7 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
         def selo(pai, texto: str) -> None:
             cor = cor_estado(texto)
             tk.Label(pai, text=f" {texto} ", bg=cor,
-                     fg=MENU if cor in (AMARELO, "#e8a812") else "#ffffff",
+                     fg="#241a33" if cor in (AMARELO, "#e8a812") else "#ffffff",
                      font=(FONTE, 9, "bold"), padx=8, pady=3).pack(side="left")
 
         def mini_barra(pai, fracao: float, estado: str) -> None:
@@ -464,6 +461,27 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             info = info_sistema()
             verificacoes = verificacoes_saude(info, itens_inicializacao=len(itens))
             dados = montar_dashboard(info, verificacoes, len(itens))
+
+            # Barra de ações: analisar de novo + acessos rápidos
+            acoes_inicio = tk.Frame(corpo, bg=FUNDO)
+            acoes_inicio.pack(fill="x", pady=(2, 12))
+            botao_degrade(acoes_inicio, "🔄 Analisar PC", mostrar_inicio,
+                          FUNDO).pack(side="left", padx=(0, 8))
+            for rotulo, destino in [
+                ("Pós-formatação", lambda: mostrar_texto(
+                    "Pós-formatação", texto_pos_formatacao())),
+                ("Programas", lambda: mostrar_programas()),
+                ("Testar internet", lambda: mostrar_texto(
+                    "Diagnósticos", texto_diagnosticos())),
+                ("Desfazer alterações", lambda: mostrar_texto(
+                    "Recuperação", texto_recuperacao())),
+            ]:
+                tk.Button(acoes_inicio, text=rotulo, relief="flat", cursor="hand2",
+                          bg=CARTAO, fg=TEXTO, activebackground=MENU_HOVER,
+                          activeforeground=TEXTO, highlightbackground=BORDA,
+                          highlightthickness=1, font=(FONTE, 10),
+                          padx=12, pady=8, command=destino,
+                          ).pack(side="left", padx=(0, 8))
 
             topo = tk.Frame(corpo, bg=FUNDO)
             topo.pack(fill="x", pady=(4, 14))
@@ -551,6 +569,35 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                          justify="left").pack(anchor="w")
                 mini_barra(caixa, item.fracao, item.estado)
 
+            # Bloco "Meu computador" resumido
+            caixa_pc = cartao(corpo)
+            caixa_pc.pack(fill="x", pady=(0, 12))
+            cab_pc = tk.Frame(caixa_pc, bg=CARTAO)
+            cab_pc.pack(fill="x", pady=(0, 6))
+            tk.Label(cab_pc, text="Meu computador", bg=CARTAO, fg=TEXTO,
+                     font=(FONTE, 13, "bold")).pack(side="left")
+            tk.Button(cab_pc, text="Ver meu PC →", relief="flat", cursor="hand2",
+                      bg=CARTAO, fg=AZUL, activebackground=CARTAO,
+                      activeforeground=AZUL, font=(FONTE, 11, "bold"),
+                      command=lambda: mostrar_meu_pc()).pack(side="right")
+            resumo_pc = [
+                ("Sistema", info.get("sistema") or "—"),
+                ("Processador", info.get("processador") or "não identificado"),
+                ("Memória RAM",
+                 f"{info['memoria_total_gb']} GB" if info.get("memoria_total_gb") else "—"),
+                ("Disco livre",
+                 f"{info.get('disco_livre_gb')} GB de {info.get('disco_total_gb')} GB"
+                 if info.get("disco_total_gb") else "—"),
+            ]
+            for rotulo_pc, valor_pc in resumo_pc:
+                linha_pc = tk.Frame(caixa_pc, bg=CARTAO)
+                linha_pc.pack(fill="x", pady=2)
+                tk.Label(linha_pc, text=rotulo_pc, bg=CARTAO, fg=MUTED,
+                         font=(FONTE, 10)).pack(side="left")
+                tk.Label(linha_pc, text=str(valor_pc), bg=CARTAO, fg=TEXTO,
+                         font=(FONTE, 11, "bold"), wraplength=520,
+                         justify="right").pack(side="right")
+
             # Verificações completas
             caixa_lista = cartao(corpo)
             caixa_lista.pack(fill="x", pady=(0, 12))
@@ -622,16 +669,219 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             linhas += [f"[{item['selo']}] {item['nome']}" for item in itens] or [
                 "- Nenhum item listado neste sistema."
             ]
+            # Modo Jogo saiu do menu na estrutura nova; a análise dele
+            # continua acessível aqui, dentro de Otimizar.
+            linhas += ["", ""] + texto_modo_jogo().splitlines()
             return "\n".join(linhas)
 
-        def texto_programas() -> str:
-            programas = listar_programas()
-            linhas = [f"Programas instalados — somente leitura ({len(programas)} encontrados)", ""]
-            linhas += [f"- {programa.resumo()}" for programa in programas[:120]]
-            if len(programas) > 120:
-                linhas += ["", f"... e mais {len(programas) - 120}. Lista completa pela CLI: python -m app programas"]
-            linhas += ["", "Instalar/desinstalar em lote é fase futura, com plano revisável."]
-            return "\n".join(linhas)
+        def texto_pos_formatacao() -> str:
+            return "\n".join([
+                "Pós-formatação — Prepare seu Windows",
+                "",
+                "Assistente em 7 etapas para deixar o PC pronto depois de formatar.",
+                "Nesta versão as etapas estão descritas para você conhecer o plano;",
+                "a execução automática entra numa etapa futura, com confirmação.",
+                "",
+                "Etapa 1 — Proteção",
+                "- Criar um ponto de restauração antes de mexer em qualquer coisa.",
+                "- Se existir backup de drivers e do Wi-Fi, é aqui que ele volta.",
+                "",
+                "Etapa 2 — Atualizações",
+                "- Rodar o Windows Update até não sobrar atualização pendente.",
+                "",
+                "Etapa 3 — Ativação",
+                "- Conferir se o Windows está ativado com a sua chave/licença.",
+                "",
+                "Etapa 4 — Apps do Windows",
+                "- Revisar os apps que vieram com o Windows e tirar o que não usa.",
+                "",
+                "Etapa 5 — Programas",
+                "- Instalar os programas das categorias na seção Programas.",
+                "",
+                "Etapa 6 — Configurações",
+                "- Ajustes finos do Windows, um por um, com o valor original guardado.",
+                "",
+                "Etapa 7 — Revisão",
+                "- Rever o plano inteiro antes de aplicar: nada muda antes desta etapa.",
+                "",
+                "Regra da casa: analisar → mostrar → confirmar → aplicar, sempre com desfazer.",
+            ])
+
+        # Seleção de programas do catálogo (sobrevive à troca de abas).
+        selecao_programas: dict[str, object] = {}
+
+        def mostrar_programas(aba: str = "Web") -> None:
+            """Programas por categorias + instalados + revisão (sem instalar)."""
+            marcar_menu("Programas")
+            limpar_corpo()
+            tk.Label(corpo,
+                     text="Escolha por categoria, revise a lista e veja os comandos. "
+                          "Nesta etapa nada é instalado.",
+                     bg=FUNDO, fg=MUTED, font=(FONTE, 11)).pack(
+                         anchor="w", pady=(2, 10))
+
+            abas = tk.Frame(corpo, bg=FUNDO)
+            abas.pack(fill="x", pady=(0, 12))
+            nomes_abas = categorias_programas() + ["Instalados", "Revisar instalação"]
+            for nome_aba in nomes_abas:
+                ativa = nome_aba == aba
+                rotulo_aba = nome_aba
+                if nome_aba == "Revisar instalação":
+                    marcados = sum(1 for v in selecao_programas.values() if v.get())
+                    rotulo_aba = f"Revisar instalação ({marcados})"
+                tk.Button(
+                    abas, text=rotulo_aba, relief="flat", cursor="hand2",
+                    bg=AZUL if ativa else CARTAO,
+                    fg="#ffffff" if ativa else TEXTO,
+                    activebackground=AZUL_CLARO, activeforeground="#ffffff",
+                    highlightbackground=BORDA, highlightthickness=1,
+                    font=(FONTE, 11, "bold" if ativa else "normal"),
+                    padx=12, pady=7,
+                    command=lambda a=nome_aba: mostrar_programas(a),
+                ).pack(side="left", padx=(0, 8))
+
+            if aba == "Instalados":
+                programas = listar_programas()
+                caixa = cartao(corpo)
+                caixa.pack(fill="x")
+                tk.Label(caixa,
+                         text=f"Programas instalados — somente leitura "
+                              f"({len(programas)} encontrados)",
+                         bg=CARTAO, fg=DESTAQUE, font=(FONTE, 13, "bold"),
+                         wraplength=760, justify="left").pack(anchor="w", pady=(0, 8))
+                for programa in programas[:120]:
+                    tk.Label(caixa, text=f"- {programa.resumo()}", bg=CARTAO,
+                             fg=TEXTO, font=(FONTE, 11), wraplength=760,
+                             justify="left").pack(anchor="w", pady=2)
+                if len(programas) > 120:
+                    tk.Label(caixa,
+                             text=f"... e mais {len(programas) - 120}. "
+                                  "Lista completa pela CLI: python -m app programas",
+                             bg=CARTAO, fg=MUTED, font=(FONTE, 11),
+                             wraplength=760, justify="left").pack(anchor="w", pady=(8, 0))
+                janela.update_idletasks()
+                return
+
+            if aba == "Revisar instalação":
+                selecionados = [
+                    item for categoria in categorias_programas()
+                    for item in programas_da_categoria(categoria)
+                    if selecao_programas.get(item.nome) is not None
+                    and selecao_programas[item.nome].get()
+                ]
+                caixa = cartao(corpo)
+                caixa.pack(fill="x")
+                tk.Label(caixa, text="Revisão da instalação", bg=CARTAO,
+                         fg=DESTAQUE, font=(FONTE, 13, "bold")).pack(
+                             anchor="w", pady=(0, 8))
+                if not selecionados:
+                    tk.Label(caixa,
+                             text="Nenhum programa marcado ainda. "
+                                  "Escolha nas abas de categoria ao lado.",
+                             bg=CARTAO, fg=MUTED, font=(FONTE, 11),
+                             wraplength=760, justify="left").pack(anchor="w")
+                for linha_revisao in plano_revisao(selecionados):
+                    if not linha_revisao.strip():
+                        tk.Frame(caixa, bg=CARTAO, height=6).pack()
+                        continue
+                    tk.Label(caixa, text=linha_revisao, bg=CARTAO, fg=TEXTO,
+                             font=(FONTE, 11), wraplength=760,
+                             justify="left").pack(anchor="w", pady=2)
+                tk.Button(caixa, text="Instalar selecionados — entra na próxima etapa",
+                          relief="flat", state="disabled", bg=TRILHA, fg=MUTED,
+                          disabledforeground=MUTED, font=(FONTE, 11, "bold"),
+                          padx=14, pady=9).pack(anchor="w", pady=(12, 0))
+                janela.update_idletasks()
+                return
+
+            caixa = cartao(corpo)
+            caixa.pack(fill="x")
+            tk.Label(caixa, text=f"Categoria: {aba}", bg=CARTAO, fg=DESTAQUE,
+                     font=(FONTE, 13, "bold")).pack(anchor="w", pady=(0, 8))
+            for item in programas_da_categoria(aba):
+                variavel = selecao_programas.get(item.nome)
+                if variavel is None:
+                    variavel = tk.BooleanVar(value=False)
+                    selecao_programas[item.nome] = variavel
+                linha = tk.Frame(caixa, bg=CARTAO)
+                linha.pack(fill="x", pady=4)
+                tk.Checkbutton(
+                    linha, variable=variavel, bg=CARTAO, fg=TEXTO,
+                    activebackground=CARTAO, selectcolor=CARTAO,
+                    font=(FONTE, 12, "bold"), text=item.nome,
+                    command=lambda: mostrar_programas(aba),
+                ).pack(side="left")
+                fonte_txt = (f"winget: {item.winget_id}" if item.winget_id
+                             else "download no site oficial")
+                tk.Label(linha, text=f"  ({fonte_txt})", bg=CARTAO, fg=MUTED,
+                         font=(FONTE, 10)).pack(side="left")
+                tk.Label(caixa, text=f"      {item.descricao}", bg=CARTAO,
+                         fg=MUTED, font=(FONTE, 10), wraplength=720,
+                         justify="left").pack(anchor="w")
+            janela.update_idletasks()
+
+        def mostrar_configuracoes() -> None:
+            """Configurações: avisos planejados, atualização, tema e sobre."""
+            marcar_menu("Configurações")
+            limpar_corpo()
+
+            caixa_avisos = cartao(corpo)
+            caixa_avisos.pack(fill="x", pady=(0, 12))
+            tk.Label(caixa_avisos, text="Avisos inteligentes", bg=CARTAO,
+                     fg=DESTAQUE, font=(FONTE, 13, "bold")).pack(
+                         anchor="w", pady=(0, 4))
+            tk.Label(caixa_avisos,
+                     text="Avisos que o Hub vai mostrar quando algo mudar no PC. "
+                          "Estão planejados e entram numa próxima etapa.",
+                     bg=CARTAO, fg=MUTED, font=(FONTE, 11), wraplength=760,
+                     justify="left").pack(anchor="w", pady=(0, 8))
+            for nome_aviso, detalhe_aviso in [
+                ("Espaço em disco", "avisa quando o espaço livre ficar apertado"),
+                ("Programa novo na inicialização", "avisa quando algo novo passar a abrir com o Windows"),
+                ("PC pesado por muito tempo", "avisa se processador/memória ficarem no talo por vários minutos"),
+                ("DNS da internet trocado", "avisa se o DNS mudar e oferece voltar ao automático"),
+            ]:
+                linha = tk.Frame(caixa_avisos, bg=CARTAO)
+                linha.pack(fill="x", pady=3)
+                selo(linha, "Planejado")
+                tk.Label(linha, text=f"  {nome_aviso} — {detalhe_aviso}",
+                         bg=CARTAO, fg=TEXTO, font=(FONTE, 11),
+                         wraplength=640, justify="left").pack(side="left", anchor="w")
+
+            caixa_update = cartao(corpo)
+            caixa_update.pack(fill="x", pady=(0, 12))
+            tk.Label(caixa_update, text="Atualização do Hub", bg=CARTAO,
+                     fg=DESTAQUE, font=(FONTE, 13, "bold")).pack(
+                         anchor="w", pady=(0, 6))
+            tk.Label(caixa_update,
+                     text=f"Versão atual: v{__version__}. A verificação lê o "
+                          "manifesto público e só baixa com a sua confirmação, "
+                          "conferindo a assinatura SHA-256.",
+                     bg=CARTAO, fg=TEXTO, font=(FONTE, 11), wraplength=760,
+                     justify="left").pack(anchor="w", pady=(0, 10))
+            botao_degrade(caixa_update, "⟳ Verificar atualização",
+                          verificar_update, CARTAO).pack(anchor="w")
+
+            caixa_tema = cartao(corpo)
+            caixa_tema.pack(fill="x", pady=(0, 12))
+            tk.Label(caixa_tema, text="Aparência", bg=CARTAO, fg=DESTAQUE,
+                     font=(FONTE, 13, "bold")).pack(anchor="w", pady=(0, 10))
+            botao_degrade(caixa_tema,
+                          "🌙 Mudar para tema escuro" if tema == "claro"
+                          else "☀️ Mudar para tema claro",
+                          lambda: montar("escuro" if tema == "claro" else "claro"),
+                          CARTAO, "#4a2b8f", "#7c3aed").pack(anchor="w")
+
+            caixa_sobre = cartao(corpo)
+            caixa_sobre.pack(fill="x")
+            tk.Label(caixa_sobre, text="Sobre", bg=CARTAO, fg=DESTAQUE,
+                     font=(FONTE, 13, "bold")).pack(anchor="w", pady=(0, 8))
+            for linha_sobre in texto_sobre().splitlines():
+                if linha_sobre.strip():
+                    tk.Label(caixa_sobre, text=linha_sobre, bg=CARTAO, fg=TEXTO,
+                             font=(FONTE, 11), wraplength=760,
+                             justify="left").pack(anchor="w", pady=2)
+            janela.update_idletasks()
 
         def texto_diagnosticos() -> str:
             mostrar_texto("Diagnósticos",
@@ -812,12 +1062,10 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             janela.update_idletasks()
 
         acoes = {
-            "Modo Jogo": texto_modo_jogo,
+            "Pós-formatação": texto_pos_formatacao,
             "Otimizar": texto_otimizar,
-            "Programas": texto_programas,
             "Diagnósticos": texto_diagnosticos,
             "Recuperação": texto_recuperacao,
-            "Sobre": texto_sobre,
         }
 
         # Ícones limpos, sem quadradinho atrás: glifo próprio em PNG
@@ -828,6 +1076,10 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                 comando = mostrar_inicio
             elif secao == "Meu PC":
                 comando = mostrar_meu_pc
+            elif secao == "Programas":
+                comando = mostrar_programas
+            elif secao == "Configurações":
+                comando = mostrar_configuracoes
             else:
                 comando = lambda s=secao: mostrar_texto(s, acoes[s]())
             linha = tk.Frame(menu, bg=MENU, cursor="hand2")
@@ -835,7 +1087,7 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             indicador = tk.Frame(linha, bg=MENU, width=3)
             indicador.pack(side="left", fill="y")
             img = tk.PhotoImage(data=icone_png_b64(secao, ICONE_MENU)).subsample(2, 2)
-            img_ativo = tk.PhotoImage(data=icone_png_b64(secao, AZUL_ATIVO)).subsample(2, 2)
+            img_ativo = tk.PhotoImage(data=icone_png_b64(secao, ICONE_ATIVO)).subsample(2, 2)
             janela._icones_menu += [img, img_ativo]
             icone = tk.Label(linha, image=img, bg=MENU)
             icone.pack(side="left", padx=(12, 10), pady=7)
@@ -909,22 +1161,33 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             threading.Thread(target=trabalho, daemon=True).start()
 
         rodape = tk.Frame(menu, bg=MENU)
-        rodape.pack(side="bottom", fill="x", padx=14, pady=16)
-        tk.Label(rodape, text=f"Mira Certa Tech · v{__version__}", bg=MENU, fg="#c9b8f5",
-                 font=(FONTE, 10, "bold")).pack(anchor="w", pady=(0, 6))
+        rodape.pack(side="bottom", fill="x", padx=12, pady=14)
+        # Card Mira Certa Tech no rodapé do menu (nossa versão do card
+        # promocional da referência): página, Instagram e grupo.
+        card_mira = tk.Frame(rodape, bg=CARD_MENU, padx=12, pady=12,
+                             highlightbackground=BORDA, highlightthickness=1)
+        card_mira.pack(fill="x", pady=(0, 10))
+        tk.Label(card_mira, text="Mira Certa Tech", bg=CARD_MENU, fg=DESTAQUE,
+                 font=(FONTE, 12, "bold")).pack(anchor="w")
+        tk.Label(card_mira, text="Ofertas de tecnologia, sem erro.",
+                 bg=CARD_MENU, fg=MUTED, font=(FONTE, 9)).pack(
+                     anchor="w", pady=(0, 8))
+        for rotulo, chave in [("Página de ofertas", "pagina"),
+                              ("Instagram @miracertatech", "instagram"),
+                              ("Grupo de ofertas", "grupo_ofertas")]:
+            tk.Button(card_mira, text=rotulo, anchor="w", bg=ROXO_BOTAO,
+                      fg=TEXTO_MENU, activebackground=MENU_HOVER,
+                      activeforeground=TEXTO_MENU, relief="flat",
+                      font=(FONTE, 10), padx=10, pady=6,
+                      command=lambda c=chave: webbrowser.open(LINKS[c]),
+                      ).pack(fill="x", pady=2)
+        tk.Label(rodape, text=f"Mira Certa Tech · v{__version__}", bg=MENU,
+                 fg=MUTED, font=(FONTE, 10, "bold")).pack(anchor="w", pady=(0, 6))
         tk.Button(rodape, text="⟳ Verificar atualização", anchor="w", bg=AZUL,
                   fg="#ffffff", activebackground="#1d4ed8",
                   activeforeground="#ffffff", relief="flat",
                   font=(FONTE, 10, "bold"), padx=10, pady=6,
-                  command=verificar_update).pack(fill="x", pady=(0, 6))
-        for rotulo, chave in [("Página de ofertas", "pagina"),
-                              ("Instagram", "instagram"),
-                              ("Grupo de ofertas", "grupo_ofertas")]:
-            tk.Button(rodape, text=rotulo, anchor="w", bg=ROXO_BOTAO, fg=TEXTO_MENU,
-                      activebackground="#5b3aa8", activeforeground=TEXTO_MENU,
-                      relief="flat", font=(FONTE, 10), padx=10, pady=6,
-                      command=lambda c=chave: webbrowser.open(LINKS[c]),
-                      ).pack(fill="x", pady=2)
+                  command=verificar_update).pack(fill="x")
 
         mostrar_inicio()
 

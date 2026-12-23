@@ -9,7 +9,7 @@ ASSINATURA = "by Mira Certa Tech — Indicação sem erro"
 MASCOTE = "Teczinho"
 
 LINKS = {
-    "pagina": "https://muse.ai/s/tech-e-games-do-magnata-xdi6xjh5e2uxbv/9f8VUOiHz4uv0f6ziWMAiZiitRXgDxdnyZIXTQ97tt0",
+    "pagina": "https://miracertatech.com.br",
     "instagram": "https://instagram.com/miracertatech",
     "grupo_ofertas": "https://chat.whatsapp.com/Ctgl13MEAbVEtmqQ9DgPlK?s=cl&p=a&iam=2",
 }
