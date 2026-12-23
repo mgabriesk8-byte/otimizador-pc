@@ -147,10 +147,10 @@ class TestVisualV06(unittest.TestCase):
         solido = medidor_png_b64(96, "#2563eb")
         self.assertNotEqual(degrade, solido)
 
-    def test_versao_11(self):
+    def test_versao_12(self):
         from app import __version__
 
-        self.assertEqual(__version__, "1.1.0")
+        self.assertEqual(__version__, "1.2.0")
 
     def test_botao_degrade_png_transparente(self):
         import base64
@@ -209,3 +209,52 @@ class TestVisualV08(unittest.TestCase):
         gui = Path("app/gui.py").read_text(encoding="utf-8")
         self.assertNotIn("arco_mascote", gui)
         self.assertNotIn("subsample(3, 3)", gui)
+
+
+class TestVisualEtapa3(unittest.TestCase):
+    """Etapa 3 (v1.2): menu roxo profundo, sombra em camadas, definição."""
+
+    def test_menu_claro_roxo_profundo_e_pill_branca(self):
+        from app.gui import TEMAS
+
+        claro = TEMAS["claro"]
+        # menu escuro saturado, texto branco e item ativo em pill
+        # branca — é o contraste que a v1.1 não tinha
+        self.assertEqual(claro["MENU"], "#4c1d95")
+        self.assertEqual(claro["MENU_TOPO"], "#6d28d9")
+        self.assertEqual(claro["TEXTO_MENU"], "#ffffff")
+        self.assertEqual(claro["MENU_ATIVO"], "#ffffff")
+        self.assertEqual(claro["MENU_HOVER"], "#5b21b6")
+
+    def test_fundo_quase_branco_e_sombra_em_duas_camadas(self):
+        from app.gui import TEMAS
+
+        claro = TEMAS["claro"]
+        self.assertEqual(claro["FUNDO"], "#f6f4fc")
+        # camada firme mais presente que a suave: é o que separa o
+        # cartão branco do fundo quase branco
+        self.assertEqual(claro["SOMBRA"], "#c3b2e8")
+        self.assertEqual(claro["SOMBRA_SUAVE"], "#e0d7f7")
+        self.assertNotEqual(claro["SOMBRA"], claro["SOMBRA_SUAVE"])
+
+    def test_novas_chaves_nos_dois_temas(self):
+        from app.gui import TEMAS
+
+        for chave in ("MENU_TOPO", "MENU_MUTED", "SOMBRA_SUAVE"):
+            self.assertIn(chave, TEMAS["claro"])
+            self.assertIn(chave, TEMAS["escuro"])
+
+    def test_degrade_vertical_png_valido(self):
+        import base64
+
+        from app.gui import degrade_vertical_png_b64
+
+        png = base64.b64decode(degrade_vertical_png_b64(216, 198, "#6d28d9", "#4c1d95"))
+        self.assertTrue(png.startswith(b"\x89PNG"))
+        self.assertEqual(png[16:24], (216).to_bytes(4, "big") + (198).to_bytes(4, "big"))
+        self.assertEqual(png[25], 2)  # RGB opaco
+
+    def test_selo_desconhecido_legivel(self):
+        # Etapa 3: selo "desconhecido" com texto branco precisa de
+        # fundo mais fechado que o lilás lavado #b8a9d9
+        self.assertEqual(cor_estado("desconhecido"), "#8a74c4")

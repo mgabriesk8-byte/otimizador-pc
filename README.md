@@ -24,7 +24,7 @@ Plano completo em [docs/plano-mira-certa-hub.md](docs/plano-mira-certa-hub.md) e
 
 Detalhes em [docs/roteiro-mvp.md](docs/roteiro-mvp.md).
 
-## Como rodar o Mira Certa Hub (v1.1 Etapa 2)
+## Como rodar o Mira Certa Hub (v1.2 Etapa 3)
 
 Requer Python 3.10+ e nenhuma dependência externa. Na pasta do projeto:
 
@@ -45,27 +45,31 @@ python -m app atualizar      # verificar atualização (manifesto público)
 python -m unittest discover -s tests   # testes automatizados
 ```
 
-### Estrutura da interface (v1.1 Etapa 2)
+### Estrutura da interface (v1.2 Etapa 3)
 
-Menu lateral claro (roxinho claro + branco, com contornos e cores
-definidos), Teczinho no topo e card da Mira Certa Tech no rodapé do
-menu, com as seções nesta ordem: **Início** (nota de saúde, Analisar
-PC, Meu computador resumido e acessos rápidos), **Pós-formatação**
-(assistente de 7 etapas descrito; execução em etapa futura),
-**Programas** (catálogo por categorias — Web, Compactadores, Games,
-Básicos, Desenvolvedor — com revisão e **instalação de verdade via
-winget**; aba Instalados com a lista somente leitura), **Otimizar**
-(com **limpeza real** dos temporários seguros), **Meu PC**,
-**Diagnósticos**, **Recuperação** (Central Desfazer, com desinstalar
-de verdade) e **Configurações** (avisos planejados, verificar
-atualização, tema claro/escuro e Sobre). Detalhes em
-[docs/etapa-1-estrutura.md](docs/etapa-1-estrutura.md) e
-[docs/etapa-2-fluidez-visual-aplicar.md](docs/etapa-2-fluidez-visual-aplicar.md).
+Menu lateral em **roxo profundo** com degradê atrás do Teczinho,
+texto branco, item ativo em pill branca e card claro da Mira Certa
+Tech no rodapé do menu (slogan inteiro, sem corte), com as seções
+nesta ordem: **Início** (nota de saúde, Analisar PC, Meu computador
+resumido e acessos rápidos), **Pós-formatação** (assistente de 7
+etapas descrito; execução em etapa futura), **Programas** (catálogo
+por categorias — Web, Compactadores, Games, Básicos, Desenvolvedor —
+com revisão e **instalação de verdade via winget**; aba Instalados
+com a lista somente leitura), **Otimizar** (com **limpeza real**
+dos temporários seguros), **Meu PC**, **Diagnósticos**,
+**Recuperação** (Central Desfazer, com desinstalar de verdade) e
+**Configurações** (avisos planejados, verificar atualização, tema
+claro/escuro e Sobre). Detalhes em
+[docs/etapa-1-estrutura.md](docs/etapa-1-estrutura.md),
+[docs/etapa-2-fluidez-visual-aplicar.md](docs/etapa-2-fluidez-visual-aplicar.md)
+e [docs/etapa-3-visual.md](docs/etapa-3-visual.md).
 
-Etapa 2, em resumo: **fluidez** (leituras pesadas em thread, com
-"Analisando..." e a janela sempre livre), **visual definido**
-(contorno, sombra e cores saturadas, sem perder a identidade) e o
-primeiro **aplicar de verdade** — instalar programas via winget e
+Etapa 3, em resumo: **só a roupa** — menu roxo profundo definido,
+cartões brancos com sombra em camadas sobre o fundo quase branco,
+cores saturadas e hierarquia tipográfica mais forte. Funções,
+fluxos e textos são exatamente os da Etapa 2: **fluidez**
+(leituras pesadas em thread, com "Analisar..." e a janela sempre
+livre) e o **aplicar de verdade** — instalar programas via winget e
 limpar temporários, sempre com confirmação explícita na tela,
 resultado visível e registro na Central Desfazer. O atualizador do
 app também ganhou canal: o manifesto público das releases do GitHub
@@ -81,7 +85,16 @@ O script **não altera nenhuma configuração** — só lê informações da má
 
 ## Status
 
-**v1.1 Etapa 2**: fluidez (análises em thread, sem congelar a
+**v1.2 Etapa 3**: redesenho visual do tema claro — menu lateral em
+roxo profundo com degradê no topo e pill branca no item ativo,
+cartões brancos com sombra em camadas sobre fundo quase branco,
+cores saturadas, card do rodapé sem texto cortado e janela padrão
+mais alta (1120x800) para a barra lateral caber inteira. Nenhuma
+função mudou. 81 testes automatizados passando e GUI navegada
+seção a seção nos dois temas em display virtual, sem exceções.
+Detalhes em [docs/etapa-3-visual.md](docs/etapa-3-visual.md).
+
+Histórico — **v1.1 Etapa 2**: fluidez (análises em thread, sem congelar a
 janela), visual definido (contorno/sombra/cores saturadas),
 instalação de verdade via winget com confirmação e desfazer na
 Central, limpeza real dos temporários seguros com antes/depois

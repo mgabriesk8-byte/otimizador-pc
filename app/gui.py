@@ -1,4 +1,4 @@
-"""Interface gráfica Tkinter do Mira Certa Hub v1.1 (Etapa 2).
+"""Interface gráfica Tkinter do Mira Certa Hub v1.2 (Etapa 3).
 
 Estrutura aprovada pelo Marcos em 23/12/2026, na mesma ordem de
 seções da referência de funções: Início, Pós-formatação, Programas,
@@ -8,12 +8,19 @@ textos, ícones e marca são próprios da Mira Certa Tech.
 Etapa 2 (feedback do Marcos ao testar a v1.0):
 - **Fluidez**: toda leitura pesada roda em thread separada, com
   "Analisando..." na tela e a interface sempre responsiva.
-- **Visual definido**: roxinho claro + branco com contornos, sombras
-  e cores saturadas — nada de visual lavado. Tema escuro mantido.
 - **Aplicar de verdade, com confirmação**: instalar programas via
   winget (um por vez, resultado na tela, registro na Central
   Desfazer) e limpeza real dos temporários seguros (antes/depois
   medido; arquivo apagado não volta e a tela avisa).
+
+Etapa 3 (feedback do Marcos ao testar a v1.1: "em relação a
+definição e cores não mudou nada"):
+- **Visual de verdade**: menu lateral em roxo profundo saturado com
+  texto branco e item ativo em pill branca, faixa em degradê roxo
+  atrás do Teczinho, área de conteúdo quase branca e cartões brancos
+  com sombra em camadas (duas molduras deslocadas) + borda fina —
+  definição e contraste sem copiar o visual de ninguém. Só muda a
+  apresentação: funções, fluxos, textos e a fluidez são os mesmos.
 Regra permanente: analisar → mostrar → confirmar → aplicar.
 """
 
@@ -82,21 +89,26 @@ AZUL_ATIVO = "#0369a1"    # ícone/texto ativo no menu roxo
 # sem copiar visual, textos ou assets de outro programa.
 TEMAS = {
     "claro": {
-        # Menu lateral claro — roxinho claro com branco e texto roxo
-        # escuro (identidade aprovada pelo Marcos em 23/12/2026).
-        # Etapa 2: mesma identidade, com DEFINIÇÃO — bordas fortes,
-        # sombra visível, fundo e menu mais presentes e texto com
-        # contraste de verdade (feedback: a v1.0 ficou "lavada").
-        "FUNDO": "#ece5fa", "MENU": "#ddcdfc", "CARTAO": "#ffffff",
-        "BORDA": "#9d83d6", "SOMBRA": "#b7a3e3",
-        "TEXTO": "#1c1130", "TEXTO_MENU": "#2b1650",
-        "MUTED": "#52436f", "ROXO_BOTAO": "#c9b4f8", "TRILHA": "#ddd0f7",
+        # Etapa 3: menu lateral em ROXO PROFUNDO saturado com texto
+        # branco e item ativo em pill branca (a definição que faltou
+        # na Etapa 2, sem copiar o visual da referência); área de
+        # conteúdo quase branca (#f6f4fc) e cartões brancos com
+        # sombra em camadas (SOMBRA firme + SOMBRA_SUAVE) e borda
+        # fina definida. Identidade Mira Certa: roxo + Teczinho.
+        "FUNDO": "#f6f4fc", "MENU": "#4c1d95", "CARTAO": "#ffffff",
+        "BORDA": "#9a7fd0", "SOMBRA": "#c3b2e8",
+        "TEXTO": "#1c1130", "TEXTO_MENU": "#ffffff",
+        "MUTED": "#51436e", "ROXO_BOTAO": "#7c3aed", "TRILHA": "#d3c6f3",
         "CABECALHO": "#ffffff", "CAB_TEXTO": "#2b1650",
         "DESTAQUE": "#2b1650", "MENU_ATIVO": "#ffffff",
-        "MENU_HOVER": "#e9defe", "ICONE_MENU": "#3d1f7a",
+        "MENU_HOVER": "#5b21b6", "ICONE_MENU": "#c4b5fd",
         "ICONE_ATIVO": "#1d4ed8", "CARD_MENU": "#ffffff",
+        "MENU_TOPO": "#6d28d9", "MENU_MUTED": "#d6c8fa",
+        "SOMBRA_SUAVE": "#e0d7f7",
     },
     "escuro": {
+        # Tema escuro: ajuste mínimo da Etapa 3 (novas chaves e a
+        # mesma sombra em camadas); o foco do redesenho é o claro.
         "FUNDO": "#17121f", "MENU": "#201631", "CARTAO": "#241a33",
         "BORDA": "#5d4896", "SOMBRA": "#0d0817",
         "TEXTO": "#f5f1ff", "TEXTO_MENU": "#f5f1ff",
@@ -105,6 +117,8 @@ TEMAS = {
         "DESTAQUE": "#7dd3fc", "MENU_ATIVO": "#33204f",
         "MENU_HOVER": "#2a1b42", "ICONE_MENU": "#b8a9d9",
         "ICONE_ATIVO": "#7dd3fc", "CARD_MENU": "#2b1d47",
+        "MENU_TOPO": "#2e1a52", "MENU_MUTED": "#c2b2e2",
+        "SOMBRA_SUAVE": "#100a1a",
     },
 }
 
@@ -127,6 +141,9 @@ MENU_HOVER = TEMAS["claro"]["MENU_HOVER"]
 ICONE_MENU = TEMAS["claro"]["ICONE_MENU"]
 ICONE_ATIVO = TEMAS["claro"]["ICONE_ATIVO"]
 CARD_MENU = TEMAS["claro"]["CARD_MENU"]
+MENU_TOPO = TEMAS["claro"]["MENU_TOPO"]
+MENU_MUTED = TEMAS["claro"]["MENU_MUTED"]
+SOMBRA_SUAVE = TEMAS["claro"]["SOMBRA_SUAVE"]
 
 PASTA_APP = Path.home() / ".mira-certa-hub"
 ARQUIVO_DESFAZER = PASTA_APP / "central-desfazer.json"
@@ -191,6 +208,23 @@ def botao_png_b64(largura: int, altura: int, cor_ini: str, cor_fim: str,
 
 def _hex_rgb(cor: str) -> tuple[int, int, int]:
     return tuple(int(cor[i:i + 2], 16) for i in (1, 3, 5))  # type: ignore[return-value]
+
+
+def degrade_vertical_png_b64(largura: int, altura: int, cor_topo: str,
+                             cor_base: str) -> str:
+    """Retângulo em degradê vertical, PNG opaco gerado em código.
+
+    Uma cor por linha (o degradê é vertical), então montar a imagem
+    é barato. Etapa 3: faixa atrás do Teczinho no topo do menu
+    lateral, do roxo vivo do topo ao roxo profundo do menu.
+    """
+    ini, fim = _hex_rgb(cor_topo), _hex_rgb(cor_base)
+    linhas: list[bytes] = []
+    for py in range(altura):
+        t = py / max(1, altura - 1)
+        cor = bytes(round(ini[i] + (fim[i] - ini[i]) * t) for i in range(3))
+        linhas.append(cor * largura)
+    return base64.b64encode(_png_rgb(largura, altura, linhas)).decode()
 
 
 def medidor_png_b64(nota: int, cor_progresso: str,
@@ -275,7 +309,12 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
 
     janela = tk.Tk()
     janela.title(f"{NOME_APP} {ASSINATURA}")
-    janela.geometry("1120x720")
+    # Etapa 3: altura padrão 720 -> 800. A barra lateral inteira
+    # (topo + 8 seções + card Mira Certa + versão + botão de
+    # atualização) pede ~761px e ficava cortada embaixo na altura
+    # antiga — o botão "Verificar atualização" sumia da tela. O
+    # tamanho mínimo continua 920x600.
+    janela.geometry("1120x800")
     janela.minsize(920, 600)
     janela.configure(bg=FUNDO)
 
@@ -283,6 +322,7 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
         global FUNDO, MENU, CARTAO, BORDA, SOMBRA, TEXTO, TEXTO_MENU, MUTED
         global ROXO_BOTAO, TRILHA, CABECALHO, CAB_TEXTO, DESTAQUE
         global MENU_ATIVO, MENU_HOVER, ICONE_MENU, ICONE_ATIVO, CARD_MENU
+        global MENU_TOPO, MENU_MUTED, SOMBRA_SUAVE
         paleta = TEMAS[tema]
         FUNDO, MENU, CARTAO = paleta["FUNDO"], paleta["MENU"], paleta["CARTAO"]
         BORDA, SOMBRA = paleta["BORDA"], paleta["SOMBRA"]
@@ -294,6 +334,9 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
         MENU_ATIVO, MENU_HOVER = paleta["MENU_ATIVO"], paleta["MENU_HOVER"]
         ICONE_MENU = paleta["ICONE_MENU"]
         ICONE_ATIVO, CARD_MENU = paleta["ICONE_ATIVO"], paleta["CARD_MENU"]
+        MENU_TOPO = paleta["MENU_TOPO"]
+        MENU_MUTED = paleta["MENU_MUTED"]
+        SOMBRA_SUAVE = paleta["SOMBRA_SUAVE"]
         janela.configure(bg=FUNDO)
         for filho in janela.winfo_children():
             filho.destroy()
@@ -350,9 +393,12 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                               highlightthickness=0)
         menu_tela.pack(side="left", fill="y", pady=10)
         menu_tela.pack_propagate(False)
-        menu = tk.Frame(menu_tela, bg=MENU, width=204)
+        # Etapa 3: quadro interno 204 -> 216px (único ajuste de
+        # layout da etapa) para o card Mira Certa do rodapé caber
+        # sem truncar texto; a forma roxa atrás continua a mesma.
+        menu = tk.Frame(menu_tela, bg=MENU, width=216)
         janela_menu = menu_tela.create_window((0, 0), window=menu,
-                                              anchor="nw", width=204)
+                                              anchor="nw", width=216)
 
         def desenhar_fundo_menu(_evento=None):
             altura_menu = max(menu_tela.winfo_height(), 10)
@@ -365,34 +411,45 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
 
         menu_tela.bind("<Configure>", desenhar_fundo_menu)
 
-        # --- topo do menu: Teczinho + nome do app -------------------------
+        # --- topo do menu: degradê + Teczinho + nome do app -------------
+        # Etapa 3: faixa em degradê vertical roxo (PNG gerado em
+        # código) atrás do mascote e do nome — do roxo vivo
+        # (MENU_TOPO) ao roxo profundo do menu (MENU). O degradê fica
+        # nesta faixa porque os itens do menu são quadros opacos: um
+        # degradê de altura inteira ficaria escondido atrás deles.
         # Teczinho sem arco: PNG no tamanho exato de exibição, gerado
         # da arte 1600x1600 da página (sem subsample do Tkinter).
         topo_menu = tk.Frame(menu, bg=MENU)
-        topo_menu.pack(fill="x", pady=(16, 4))
+        topo_menu.pack(fill="x")
+        tela_topo = tk.Canvas(topo_menu, width=216, height=178, bg=MENU,
+                              highlightthickness=0)
+        tela_topo.pack()
+        gradiente_topo = tk.PhotoImage(data=degrade_vertical_png_b64(
+            216, 178, MENU_TOPO, MENU))
+        janela._gradiente_topo = gradiente_topo  # segura a referência
+        tela_topo.create_image(0, 0, anchor="nw", image=gradiente_topo)
         try:
             mascote_img = tk.PhotoImage(data=TECZINHO_PNG_B64)
             janela._mascote_img = mascote_img  # segura a referência
-            tk.Label(topo_menu, image=mascote_img, bg=MENU,
-                     width=TECZINHO_TAMANHO, height=TECZINHO_TAMANHO,
-                     highlightthickness=0, bd=0).pack(pady=(0, 2))
+            tela_topo.create_image(108, 64, image=mascote_img)
         except Exception:
-            tk.Label(topo_menu, text="💀", bg=MENU, fg=TEXTO_MENU,
-                     font=(FONTE, 40)).pack(pady=(0, 2))
-        tk.Label(topo_menu, text=NOME_APP, bg=MENU, fg=TEXTO_MENU,
-                 font=(FONTE, 16, "bold")).pack()
-        tk.Label(topo_menu, text=f"{MASCOTE} cuida do seu PC",
-                 bg=MENU, fg=MUTED, font=(FONTE, 9)).pack(pady=(0, 8))
+            tela_topo.create_text(108, 64, text="💀", fill="#ffffff",
+                                  font=(FONTE, 44))
+        tela_topo.create_text(108, 144, text=NOME_APP, fill="#ffffff",
+                              font=(FONTE, 16, "bold"))
+        tela_topo.create_text(108, 166,
+                              text=f"{MASCOTE} cuida do seu PC",
+                              fill=MENU_MUTED, font=(FONTE, 9))
 
         # --- área de conteúdo rolável ----------------------------------------
         conteudo = tk.Frame(principal, bg=FUNDO)
         conteudo.pack(side="left", fill="both", expand=True)
 
         titulo = tk.Label(conteudo, text="Início", bg=FUNDO, fg=DESTAQUE,
-                          font=(FONTE, 21, "bold"))
+                          font=(FONTE, 24, "bold"))
         titulo.pack(anchor="w", padx=24, pady=(18, 0))
         subtitulo = tk.Label(conteudo, text="Analisar → mostrar → confirmar → aplicar",
-                             bg=FUNDO, fg=MUTED, font=(FONTE, 11))
+                             bg=FUNDO, fg=MUTED, font=(FONTE, 12))
         subtitulo.pack(anchor="w", padx=24, pady=(0, 8))
 
         rolagem = tk.Canvas(conteudo, bg=FUNDO, highlightthickness=0)
@@ -459,18 +516,67 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             secao_atual["nome"] = secao
             pintar_menu()
 
-        def cartao(pai, **kwargs):
-            """Cartão com contorno forte e faixa-sombra (definição).
+        class _Cartao(tk.Frame):
+            """Parte visível do cartão (fundo do cartão + borda fina).
 
-            Etapa 2: borda de 2px em roxo firme + faixa inferior em
-            tom mais escuro simulando a sombra/elevação do cartão.
-            Filhos empacotados depois entram acima da faixa.
+            Quem usa o cartão continua tratando ele como um quadro
+            só para posicionar: pack/grid chamados no cartão agem na
+            moldura externa, que carrega as camadas de sombra. Sem
+            isso, um `caixa.pack(...)` empacotaria o miolo dentro da
+            moldura de novo.
+
+            O destroy NÃO é redirecionado de propósito: destruir um
+            ancestral (trocar de seção destrói o corpo inteiro) já
+            destrói o cartão como filho da moldura, e um destroy
+            redirecionado chamaria a moldura de volta no meio dessa
+            destruição, em recursão sem fim (bug real, pego no smoke
+            test da Etapa 3). Para remover um cartão avulso, use
+            remover(), que destrói a moldura inteira de uma vez.
             """
-            caixa = tk.Frame(pai, bg=CARTAO, padx=18, pady=16,
-                             highlightbackground=BORDA, highlightthickness=2,
-                             **kwargs)
-            tk.Frame(caixa, bg=SOMBRA, height=5).pack(
-                side="bottom", fill="x", pady=(12, 0))
+
+            _moldura = None  # preenchido por cartao() ao montar
+
+            def pack(self, *args, **kwargs):
+                if self._moldura is not None:
+                    return self._moldura.pack(*args, **kwargs)
+                return super().pack(*args, **kwargs)
+
+            def grid(self, *args, **kwargs):
+                if self._moldura is not None:
+                    return self._moldura.grid(*args, **kwargs)
+                return super().grid(*args, **kwargs)
+
+            def remover(self) -> None:
+                """Destrói o cartão inteiro: miolo + moldura/sombra."""
+                if self._moldura is not None:
+                    self._moldura.destroy()
+                else:
+                    super().destroy()
+
+        def cartao(pai, **kwargs):
+            """Cartão branco com sombra em camadas e borda fina.
+
+            Etapa 3: a "sombra" da Etapa 2 era uma faixa DENTRO do
+            cartão e o conjunto continuou lavado. Agora a sombra é
+            moldura de verdade: duas camadas em tons de roxo suave
+            deslocadas para baixo e para a direita (4px+2px embaixo,
+            3px+2px à direita) atrás do cartão branco de borda fina
+            (1px). É a simulação de sombra mais convincente que o
+            Tkinter permite sem dependência externa — ele não tem
+            sombra com desfoque nativa.
+            """
+            moldura = tk.Frame(pai, bg=pai.cget("bg"))
+            camada_suave = tk.Frame(moldura, bg=SOMBRA_SUAVE)
+            camada_suave.pack(fill="both", expand=True)
+            camada_firme = tk.Frame(camada_suave, bg=SOMBRA)
+            camada_firme.pack(fill="both", expand=True,
+                              padx=(0, 2), pady=(0, 2))
+            caixa = _Cartao(camada_firme, bg=CARTAO, padx=18, pady=16,
+                            highlightbackground=BORDA, highlightthickness=1,
+                            **kwargs)
+            tk.Frame.pack(caixa, fill="both", expand=True,
+                          padx=(0, 3), pady=(0, 4))
+            caixa._moldura = moldura
             return caixa
 
         def rotulo_carregando(pai, texto: str = "Analisando..."):
@@ -716,7 +822,7 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                              justify="left").pack(side="left", anchor="w")
                 elif len(linha_texto) < 64 and not linha_texto.startswith(("-", " ")):
                     tk.Label(caixa, text=linha_texto, bg=CARTAO, fg=DESTAQUE,
-                             font=(FONTE, 13, "bold"), wraplength=760,
+                             font=(FONTE, 14, "bold"), wraplength=760,
                              justify="left").pack(anchor="w", pady=(6, 4))
                 else:
                     tk.Label(caixa, text=linha_texto, bg=CARTAO, fg=TEXTO,
@@ -976,7 +1082,7 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
                 def concluir_instalados(resultado) -> None:
                     if meu_id != navegacao["id"]:
                         return
-                    carregando.destroy()
+                    carregando.remover()
                     if isinstance(resultado, Exception):
                         cartao_erro(corpo, "Não consegui listar os "
                                            f"programas: {resultado}")
@@ -1573,17 +1679,17 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             else:
                 comando = lambda s=secao: mostrar_texto(s, acoes[s]())
             linha = tk.Frame(menu, bg=MENU, cursor="hand2")
-            linha.pack(fill="x", padx=8, pady=1)
+            linha.pack(fill="x", padx=8, pady=0)
             indicador = tk.Frame(linha, bg=MENU, width=3)
             indicador.pack(side="left", fill="y")
             img = tk.PhotoImage(data=icone_png_b64(secao, ICONE_MENU)).subsample(2, 2)
             img_ativo = tk.PhotoImage(data=icone_png_b64(secao, ICONE_ATIVO)).subsample(2, 2)
             janela._icones_menu += [img, img_ativo]
             icone = tk.Label(linha, image=img, bg=MENU)
-            icone.pack(side="left", padx=(12, 10), pady=7)
+            icone.pack(side="left", padx=(12, 10), pady=4)
             texto = tk.Label(linha, text=secao, bg=MENU, fg=TEXTO_MENU,
                              font=(FONTE, 12), anchor="w")
-            texto.pack(side="left", fill="x", expand=True, pady=7)
+            texto.pack(side="left", fill="x", expand=True, pady=4)
             item = {"linha": linha, "indicador": indicador, "icone": icone,
                     "texto": texto, "img": img, "img_ativo": img_ativo,
                     "hover": False}
@@ -1651,28 +1757,36 @@ def abrir_gui(tema_inicial: str = "claro") -> int:
             threading.Thread(target=trabalho, daemon=True).start()
 
         rodape = tk.Frame(menu, bg=MENU)
-        rodape.pack(side="bottom", fill="x", padx=12, pady=14)
+        rodape.pack(side="bottom", fill="x", padx=6, pady=10)
         # Card Mira Certa Tech no rodapé do menu (nossa versão do card
         # promocional da referência): página, Instagram e grupo.
-        card_mira = tk.Frame(rodape, bg=CARD_MENU, padx=12, pady=12,
+        # Etapa 3: cartão CLARO sobre o menu roxo profundo. Correção
+        # do texto cortado da v1.1 ("ifertas de tecnologia, sem
+        # err..."): o slogan agora tem wraplength e quebra em duas
+        # linhas em vez de vazar do cartão; os botões de link
+        # ganharam fonte/pad menores e o cartão usa quase toda a
+        # largura do menu (que também cresceu 12px) — conferido no
+        # smoke test: "Instagram @miracertatech" cabe inteiro.
+        card_mira = tk.Frame(rodape, bg=CARD_MENU, padx=8, pady=10,
                              highlightbackground=BORDA, highlightthickness=1)
-        card_mira.pack(fill="x", pady=(0, 10))
+        card_mira.pack(fill="x", pady=(0, 8))
         tk.Label(card_mira, text="Mira Certa Tech", bg=CARD_MENU, fg=DESTAQUE,
                  font=(FONTE, 12, "bold")).pack(anchor="w")
         tk.Label(card_mira, text="Ofertas de tecnologia, sem erro.",
-                 bg=CARD_MENU, fg=MUTED, font=(FONTE, 9)).pack(
-                     anchor="w", pady=(0, 8))
+                 bg=CARD_MENU, fg=MUTED, font=(FONTE, 9), wraplength=180,
+                 justify="left").pack(anchor="w", pady=(0, 6))
         for rotulo, chave in [("Página de ofertas", "pagina"),
                               ("Instagram @miracertatech", "instagram"),
                               ("Grupo de ofertas", "grupo_ofertas")]:
             tk.Button(card_mira, text=rotulo, anchor="w", bg=ROXO_BOTAO,
                       fg=TEXTO_MENU, activebackground=MENU_HOVER,
                       activeforeground=TEXTO_MENU, relief="flat",
-                      font=(FONTE, 10), padx=10, pady=6,
+                      font=(FONTE, 9, "bold"), padx=6, pady=5,
                       command=lambda c=chave: webbrowser.open(LINKS[c]),
                       ).pack(fill="x", pady=2)
         tk.Label(rodape, text=f"Mira Certa Tech · v{__version__}", bg=MENU,
-                 fg=MUTED, font=(FONTE, 10, "bold")).pack(anchor="w", pady=(0, 6))
+                 fg=MENU_MUTED, font=(FONTE, 10, "bold")).pack(
+                     anchor="w", pady=(0, 4))
         tk.Button(rodape, text="⟳ Verificar atualização", anchor="w", bg=AZUL,
                   fg="#ffffff", activebackground="#1d4ed8",
                   activeforeground="#ffffff", relief="flat",
